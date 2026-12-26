@@ -9,6 +9,15 @@
     "note": "JSON Plus report now shows nodesActivelyScanned. 2 tests added."
   },
   {
+    "repo": "zaproxy/zap-extensions",
+    "number": 8027,
+    "kind": "pr",
+    "title": "ascanrulesBeta: use ComparableResponse for username enumeration",
+    "issue": "zaproxy/zaproxy#7116",
+    "started": "2026-12-26",
+    "note": "Relative similarity threshold, exact redirect compare, Other Info explains the alert. 4 tests added."
+  },
+  {
     "repo": "zaproxy/zaproxy",
     "number": 7022,
     "kind": "issue",
@@ -22,8 +31,7 @@
     "kind": "issue",
     "title": "ComparableResponse candidates (Username Enumeration rule)",
     "started": "2026-12-26",
-    "note": "Change done locally: ComparableResponse with a relative threshold, 4 tests. Push and PR need approval.",
-    "board": "In progress"
+    "note": "PR zap-extensions#8027 opened with the ComparableResponse change."
   },
   {
     "repo": "zaproxy/cla",
