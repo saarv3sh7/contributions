@@ -322,6 +322,13 @@
   .pal-empty { color: var(--ink-3); }
   .pal-foot { display: flex; gap: 1rem; padding: .625rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
 
+  .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; transition: opacity .35s var(--ease), visibility .35s; }
+  .loader.done { opacity: 0; visibility: hidden; }
+  .spin { position: relative; width: 2.75rem; height: 2.75rem; }
+  .spin i { position: absolute; left: 45.5%; top: 0; width: 9%; height: 28%; border-radius: 1rem; background: #fff;
+            transform-origin: 50% 178.5%; transform: rotate(calc(var(--i) * 30deg)); animation: spin-fade 1s linear infinite;
+            animation-delay: calc(var(--i) * 1s / 12 - 1s); }
+  @keyframes spin-fade { from { opacity: 1; } to { opacity: .14; } }
   @keyframes travel { from { opacity: 0; transform: translateX(var(--from, 0)); } 30% { opacity: 1; } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes fade-out { to { opacity: 0; } }
@@ -337,6 +344,7 @@
 <script>try { const t = localStorage.getItem("of-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-label="Loading latest status"><div class="spin" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div></div>
 <div class="app">
   <aside class="side" aria-label="Sidebar">
     <div class="logo"><span class="mark" aria-hidden="true">C</span><b>Contributions</b></div>
@@ -769,14 +777,16 @@ const apply = ({at, list}) => {
 };
 (async () => {
   try {
-    const hit = JSON.parse(sessionStorage.getItem(LIVE) || "null");
-    if (hit && Date.now() - new Date(hit.at) < 600000) return apply(hit);
-  } catch (e) {}
-  try {
-    const live = {at: new Date().toISOString(), list: await Promise.all(ALL.map(statusOf))};
-    try { sessionStorage.setItem(LIVE, JSON.stringify(live)); } catch (e) {}
+    const timeout = new Promise((_, no) => setTimeout(() => no(new Error("timed out")), 10000));
+    const live = {at: new Date().toISOString(), list: await Promise.race([Promise.all(ALL.map(statusOf)), timeout])};
+    try { localStorage.setItem(LIVE, JSON.stringify(live)); } catch (e) {}
     apply(live);
-  } catch (e) { console.warn("Live status unavailable, showing saved data:", e.message); }
+  } catch (e) {
+    console.warn("Live status unavailable, showing saved data:", e.message);
+    try { const last = JSON.parse(localStorage.getItem(LIVE) || "null"); if (last) apply(last); } catch (x) {}
+  }
+  $("loader").classList.add("done");
+  countUp();
 })();
 }
 </script>
