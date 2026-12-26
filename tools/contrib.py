@@ -169,11 +169,11 @@ def write_markdown(rows, stamp):
     (ROOT / "CONTRIBUTIONS.md").write_text("\n".join(lines) + "\n")
 
 
-def write_html(rows, stamp):
+def write_html(rows, stamp, me):
     public = bool(os.environ.get("PUBLIC"))
     data = [{**it, **st, "doc": {} if public else load_doc(it)} for it, st in rows]
     orgs = {o: company(o) for o in sorted({it["repo"].split("/")[0] for it, _ in rows})}
-    payload = json.dumps({"public": public, "orgs": orgs, "stamp": stamp, "generated": datetime.now(timezone.utc).isoformat(),
+    payload = json.dumps({"public": public, "me": me, "orgs": orgs, "stamp": stamp, "generated": datetime.now(timezone.utc).isoformat(),
                           "steps": STEPS, "columns": COLUMNS, "items": data}).replace("</", "<\\/")
     page = (ROOT / "tools" / "dashboard_template.html").read_text().replace("/*DATA*/null", payload)
     (ROOT / "dashboard.html").write_text(page)
@@ -193,7 +193,7 @@ def main():
             print(e, file=sys.stderr)
     stamp = datetime.now(timezone.utc).astimezone().strftime("%d %b %Y, %H:%M")
     write_markdown(rows, stamp)
-    write_html(rows, stamp)
+    write_html(rows, stamp, me)
     for it, st in rows:
         print(f"{it['repo']}#{it['number']}: {st['status']}")
 

@@ -456,7 +456,7 @@ const ago = iso => {
     if (s >= n) return `${Math.floor(s / n)}${u} ago`;
 };
 const evs = list => list.flatMap(i => (i.events || []).map(e => ({...e, url: i.url}))).sort((a, b) => b.at.localeCompare(a.at));
-const events = evs(ALL);
+let events = evs(ALL), generated = DATA.generated;
 const COLS = DATA.columns;
 const COL_VAR = {"To do": "--s-todo", "In progress": "--s-prog", "In review": "--s-review", "Done": "--s-done", "Closed": "--s-closed"};
 const inCol = c => items.filter(i => i.column === c);
@@ -464,17 +464,20 @@ const isOpen = i => !["Done", "Closed"].includes(i.column);
 const byUpdated = list => [...list].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
 const firstPoint = html => { const d = document.createElement("div"); d.innerHTML = html || ""; return (d.querySelector("li") || d).textContent.trim(); };
 
-const me = events.find(e => e.mine)?.who || "";
+const me = DATA.me || events.find(e => e.mine)?.who || "";
 $("n-proj").textContent = new Set(ALL.map(i => i.repo)).size;
 $("n-board").textContent = ALL.length;
 if (DATA.public) $("board-hint").textContent = "Select a card for its details";
 const orgs = Object.keys(ORGS).length ? Object.keys(ORGS) : [...new Set(ALL.map(orgOf))];
+function tiles() {
 const counts = o => { const l = ALL.filter(i => orgOf(i) === o); return {n: l.length, open: l.filter(i => !["Done", "Closed"].includes(i.column)).length}; };
 $("cos").innerHTML = orgs.map(o => { const c = counts(o);
   return `<a class="co" href="#co-${esc(o)}">${logo(o)}<span><b>${esc(coName(o))}</b><small>${c.n} ${c.n === 1 ? "item" : "items"}, ${c.open} open</small></span><svg class="ext go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>`; }).join("");
 $("co-nav").innerHTML = orgs.map(o => `<li><a href="#co-${esc(o)}" data-co="${esc(o)}">${logo(o)}<span>${esc(coName(o))}</span><small>${counts(o).n}</small></a></li>`).join("");
+}
+tiles();
 $("handle").textContent = me ? "@" + me : "";
-const tick = () => $("updated").textContent = `Updated ${ago(DATA.generated)}`;
+const tick = () => $("updated").textContent = `Updated ${ago(generated)}`;
 tick(); setInterval(tick, 30000);
 function render() {
 const open = items.filter(isOpen), attention = items.filter(i => i.tone === "you");
@@ -712,6 +715,56 @@ if (!reduce) document.querySelectorAll(".kpi b").forEach(el => {
 }
 render();
 route();
+
+const api = path => fetch("https://api.github.com/" + path, {headers: {Accept: "application/vnd.github+json"}})
+  .then(r => r.ok ? r.json() : Promise.reject(new Error(`${r.status} ${path}`)));
+const human = u => !u.login.endsWith("[bot]") && u.type !== "Bot";
+const statusOf = async it => {
+  const {repo, number: n} = it, ref = `${repo}#${n}`;
+  const comments = await api(`repos/${repo}/issues/${n}/comments?per_page=100`);
+  const since = comments.filter(c => c.user.login === me).at(-1)?.created_at || "";
+  const replies = comments.filter(c => c.user.login !== me && human(c.user) && c.created_at > since);
+  const st = {comments: comments.length, replies: replies.map(r => r.user.login),
+    events: comments.filter(c => human(c.user)).map(c => ({at: c.created_at, who: c.user.login, mine: c.user.login === me, what: "commented", ref}))};
+  if (it.kind === "issue") {
+    const issue = await api(`repos/${repo}/issues/${n}`), closed = issue.state === "closed";
+    return {...st, updated: issue.updated_at, column: closed ? "Done" : (it.board || "To do"),
+      ...(closed ? {status: "Closed", tone: "done"} : replies.length ? {status: "Reply received", tone: "you"} : {status: "Waiting for maintainers", tone: "wait"})};
+  }
+  const [pr, reviews] = await Promise.all([api(`repos/${repo}/pulls/${n}`), api(`repos/${repo}/pulls/${n}/reviews`)]);
+  const runs = (await api(`repos/${repo}/commits/${pr.head.sha}/check-runs`)).check_runs;
+  st.events.push({at: pr.created_at, who: pr.user.login, mine: pr.user.login === me, what: "opened the pull request", ref});
+  for (const r of reviews) if (r.submitted_at) st.events.push({at: r.submitted_at, who: r.user.login, mine: false, ref,
+    what: {APPROVED: "approved", CHANGES_REQUESTED: "requested changes"}[r.state] || "reviewed"});
+  if (pr.merged_at) st.events.push({at: pr.merged_at, who: pr.merged_by?.login || "", mine: false, what: "merged", ref});
+  const latest = {};
+  for (const r of reviews) if (["APPROVED", "CHANGES_REQUESTED"].includes(r.state)) latest[r.user.login] = r.state;
+  const approvals = Object.values(latest).filter(v => v === "APPROVED").length, changes = Object.values(latest).includes("CHANGES_REQUESTED");
+  const failed = runs.filter(r => ["failure", "timed_out", "cancelled"].includes(r.conclusion));
+  const status = pr.merged_at ? ["Merged", "win"] : pr.state === "closed" ? ["Closed", "done"] : changes ? ["Changes requested", "you"]
+    : failed.length ? ["Checks failing", "you"] : replies.length ? ["Reply received", "you"] : approvals ? [`Approved (${approvals}/2)`, "good"]
+    : pr.draft ? ["Draft", "wait"] : ["In review", "wait"];
+  return {...st, updated: pr.updated_at, status: status[0], tone: status[1],
+    checks: runs.length ? `${runs.filter(r => r.conclusion === "success").length}/${runs.length} passed` : "none",
+    column: {Merged: "Done", Closed: "Closed", "Changes requested": "In progress", "Checks failing": "In progress", Draft: "In progress"}[status[0]] || "In review"};
+};
+const LIVE = "live:" + DATA.generated;
+const apply = ({at, list}) => {
+  list.forEach((st, i) => Object.assign(ALL[i], st));
+  events = evs(ALL); generated = at;
+  tiles(); render(); route(); tick();
+};
+(async () => {
+  try {
+    const hit = JSON.parse(sessionStorage.getItem(LIVE) || "null");
+    if (hit && Date.now() - new Date(hit.at) < 600000) return apply(hit);
+  } catch (e) {}
+  try {
+    const live = {at: new Date().toISOString(), list: await Promise.all(ALL.map(statusOf))};
+    try { sessionStorage.setItem(LIVE, JSON.stringify(live)); } catch (e) {}
+    apply(live);
+  } catch (e) { console.warn("Live status unavailable, showing saved data:", e.message); }
+})();
 }
 </script>
 </body>
