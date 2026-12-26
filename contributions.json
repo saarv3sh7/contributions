@@ -77,5 +77,13 @@
     "started": "2026-12-27",
     "opened": "2026-12-27T01:10:00Z",
     "note": "A held Enter or Space triggers a card action once."
+  },
+  {
+    "repo": "roc-streaming/roc-toolkit",
+    "number": 435,
+    "kind": "issue",
+    "title": "Use virtual time in TaskQueue unit tests",
+    "started": "2026-12-27",
+    "note": "Claimed and asked: constructor-injected timer vs virtual methods."
   }
 ]

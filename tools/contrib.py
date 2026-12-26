@@ -169,6 +169,20 @@ def write_markdown(rows, stamp):
     (ROOT / "CONTRIBUTIONS.md").write_text("\n".join(lines) + "\n")
 
 
+O_F = [" OOO  FFFFF", "O   O F    ", "O   O F    ", "O   O FFFF ", "O   O F    ", "O   O F    ", " OOO  F    "]
+DOTS = "".join(f'<circle cx="{x + .5}" cy="{y + .5}" r=".43"/>' for y, row in enumerate(O_F) for x, c in enumerate(row) if c != " ")
+
+
+TILE = 16
+PAD_X, PAD_Y = (TILE - len(O_F[0])) / 2, (TILE - len(O_F)) / 2
+
+
+def mark_svg(tile, dots, attrs='aria-hidden="true"'):
+    return (f'<svg {attrs} viewBox="{-PAD_X} {-PAD_Y} {TILE} {TILE}">'
+            f'<rect x="{-PAD_X}" y="{-PAD_Y}" width="{TILE}" height="{TILE}" rx="{TILE * .22:g}" style="fill:{tile}"/>'
+            f'<g style="fill:{dots}">{DOTS}</g></svg>')
+
+
 def write_html(rows, stamp, me):
     public = bool(os.environ.get("PUBLIC"))
     data = [{**it, **st, "doc": {} if public else load_doc(it)} for it, st in rows]
