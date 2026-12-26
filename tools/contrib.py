@@ -53,7 +53,7 @@ def status_of(item, me):
         if issue["state"] == "closed":
             info.update(status="Closed", tone="done", step=None)
         elif replies:
-            info.update(status="Reply received", tone="you", step=None)
+            info.update(status="Reply received", tone="you", step=None, reply_at=replies[-1]["created_at"])
         else:
             info.update(status="Waiting for maintainers", tone="wait", step=None)
         info["column"] = "Done" if issue["state"] == "closed" else item.get("board", "To do")
@@ -61,7 +61,7 @@ def status_of(item, me):
 
     pr = gh(f"repos/{repo}/pulls/{n}")
     reviews = gh(f"repos/{repo}/pulls/{n}/reviews")
-    info["updated"] = pr["updated_at"]
+    info["updated"], info["opened"] = pr["updated_at"], pr["created_at"]
     events.append({"at": pr["created_at"], "who": pr["user"]["login"], "mine": pr["user"]["login"] == me,
                    "what": "opened the pull request", "ref": f"{repo}#{n}"})
     events += [{"at": r["submitted_at"], "who": r["user"]["login"], "mine": False,
@@ -191,6 +191,12 @@ def main():
                               "comments": 0, "replies": [], "events": [], "column": "To do", "updated": "",
                               "error": html.escape(str(e))}))
             print(e, file=sys.stderr)
+    for it, st in rows:  # an issue reply answered by a tracked PR opened after it is not waiting on you
+        if st.get("status") == "Reply received" and it["kind"] == "issue":
+            ref = f"{it['repo']}#{it['number']}"
+            pr = next((i for i, s in rows if i.get("issue") == ref and s.get("opened", "") > st["reply_at"]), None)
+            if pr:
+                st.update(status=f"Answered in PR #{pr['number']}", tone="wait", column="In review")
     stamp = datetime.now(timezone.utc).astimezone().strftime("%d %b %Y, %H:%M")
     write_markdown(rows, stamp)
     write_html(rows, stamp, me)

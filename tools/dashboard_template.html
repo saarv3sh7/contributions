@@ -736,10 +736,11 @@ const statusOf = async it => {
   if (it.kind === "issue") {
     const issue = await api(`repos/${repo}/issues/${n}`), closed = issue.state === "closed";
     return {...st, updated: issue.updated_at, column: closed ? "Done" : (it.board || "To do"),
-      ...(closed ? {status: "Closed", tone: "done"} : replies.length ? {status: "Reply received", tone: "you"} : {status: "Waiting for maintainers", tone: "wait"})};
+      ...(closed ? {status: "Closed", tone: "done"} : replies.length ? {status: "Reply received", tone: "you", reply_at: replies.at(-1).created_at} : {status: "Waiting for maintainers", tone: "wait"})};
   }
   const [pr, reviews] = await Promise.all([api(`repos/${repo}/pulls/${n}`), api(`repos/${repo}/pulls/${n}/reviews`)]);
   const runs = (await api(`repos/${repo}/commits/${pr.head.sha}/check-runs`)).check_runs;
+  st.opened = pr.created_at;
   st.events.push({at: pr.created_at, who: pr.user.login, mine: pr.user.login === me, what: "opened the pull request", ref});
   for (const r of reviews) if (r.submitted_at) st.events.push({at: r.submitted_at, who: r.user.login, mine: false, ref,
     what: {APPROVED: "approved", CHANGES_REQUESTED: "requested changes"}[r.state] || "reviewed"});
@@ -758,6 +759,11 @@ const statusOf = async it => {
 const LIVE = "live:" + DATA.generated;
 const apply = ({at, list}) => {
   list.forEach((st, i) => Object.assign(ALL[i], st));
+  ALL.forEach(it => {
+    if (it.status !== "Reply received" || it.kind !== "issue") return;
+    const pr = ALL.find(p => p.issue === `${it.repo}#${it.number}` && (p.opened || "") > it.reply_at);
+    if (pr) Object.assign(it, {status: `Answered in PR #${pr.number}`, tone: "wait", column: "In review"});
+  });
   events = evs(ALL); generated = at;
   tiles(); render(); route(); tick();
 };
