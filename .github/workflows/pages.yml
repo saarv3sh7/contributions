@@ -31,11 +31,6 @@ jobs:
           python3 tools/contrib.py
           mkdir -p site
           cp dashboard.html site/index.html
-      - name: Lock page
-        env:
-          PAGE_USER: ${{ secrets.PAGE_USER }}
-          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
-        run: node tools/lock.mjs site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
