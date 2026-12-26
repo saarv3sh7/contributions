@@ -144,6 +144,7 @@
   .ghost:hover { color: var(--ink); background: var(--sunk); }
 
   .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1rem; }
+  @media (min-width: 1101px) { #co-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .kpi { padding: 1.125rem 1.375rem 1.25rem; }
   .kpi + .kpi { border-left: 1px solid var(--line); }
   .kpi span { color: var(--ink-3); font-size: 13px; }
@@ -154,11 +155,7 @@
     .kpi + .kpi { border-left: 0; } .kpi { border-top: 1px solid var(--line); }
     .kpi:first-child { border-top: 0; grid-column: 1 / -1; } .kpi:nth-child(odd):not(:first-child) { border-left: 1px solid var(--line); } }
 
-  .title-row { display: flex; align-items: center; gap: .875rem; margin: .5rem 0 .25rem; }
-  .title-row h1.title { margin: 0; }
   [hidden] { display: none !important; }
-  #title-logo:empty { display: none; }
-  .title-row img, .title-row .lph { width: 3rem; height: 3rem; border-radius: .75rem; flex: none; }
   .back { display: inline-flex; align-items: center; gap: .375rem; font-size: 14px; color: var(--ink-3); margin-bottom: .25rem; min-height: 2.25rem; }
   .back:hover { color: var(--ink); }
   .cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
@@ -178,6 +175,22 @@
   .co-nav a.on { background: var(--rail-hover); color: var(--rail-ink); }
   .co-nav img, .co-nav .lph { width: 1.375rem; height: 1.375rem; border-radius: .375rem; font-size: 11px; }
   .co-nav small { margin-left: auto; font-size: 12px; color: var(--rail-ink-2); }
+  .co-hero { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .co-hero .logo-img, .co-hero .lph { width: 4.5rem; height: 4.5rem; border-radius: 1.125rem; font-size: 28px; }
+  .co-hero h1 { margin: 0; font-size: clamp(28px, 4vw, 36px); letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
+  .co-hero p { margin: .375rem 0 0; color: var(--ink-2); max-width: 60ch; }
+  .co-hero .links { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .625rem; font-size: 14px; }
+  .co-hero .links a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .co-hero .links a:hover { text-decoration-color: var(--ink); }
+  .co-hero .links span { color: var(--ink-3); }
+  .co-list { list-style: none; margin: 0; padding: 0; }
+  .co-list li { display: flex; align-items: center; gap: .75rem; padding: .625rem 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .co-list li:first-child { border-top: 0; }
+  .co-list b { font-weight: 600; }
+  .co-list small { display: block; color: var(--ink-3); font-size: 13px; }
+  .co-list .end { margin-left: auto; text-align: right; color: var(--ink-2); white-space: nowrap; }
+  #co-items tr { cursor: pointer; }
+  #co-items tr:hover td { background: var(--sunk); }
   .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
   @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   .ptop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
@@ -343,8 +356,7 @@
     </nav>
 
     <section id="overview">
-      <a class="back" id="back" href="#" hidden><svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>All companies</a>
-      <div class="title-row"><span id="title-logo"></span><h1 class="title" id="title">Overview</h1></div>
+      <h1 class="title">Overview</h1>
       <p class="lede" id="lede"></p>
       <div class="cos" id="cos" aria-label="Companies"></div>
       <div class="panel pad next" id="next"></div>
@@ -384,6 +396,25 @@
       <div class="board" id="board-cols"></div>
     </section>
 
+    <section id="company" hidden>
+      <a class="back" href="#"><svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Dashboard</a>
+      <div class="panel pad co-hero" id="co-hero"></div>
+      <div class="panel kpis" id="co-kpis" aria-label="Company figures"></div>
+      <div class="grid">
+        <section class="panel pad" aria-labelledby="co-repos-h"><div class="ptop"><h3 class="ph" id="co-repos-h">Repositories</h3></div><ul class="co-list" id="co-repos"></ul></section>
+        <section class="panel pad" aria-labelledby="co-people-h"><div class="ptop"><h3 class="ph" id="co-people-h">People in your threads</h3></div><ul class="co-list" id="co-people"></ul></section>
+      </div>
+      <section class="sec">
+        <div class="sec-head"><h2>Issues and pull requests</h2><p>Select a row for details</p></div>
+        <div class="panel scroll"><table><thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Status</th>
+          <th scope="col" class="num">Comments</th><th scope="col">Started</th><th scope="col">Last activity</th></tr></thead><tbody id="co-items"></tbody></table></div>
+      </section>
+      <section class="sec">
+        <div class="sec-head"><h2>Timeline</h2><p>Every action on this company's repositories</p></div>
+        <div class="panel pad"><ol class="feed" id="co-feed"></ol></div>
+      </section>
+    </section>
+
   </main>
 </div>
 
@@ -402,7 +433,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $ = id => document.getElementById(id);
 const ARROW = `<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>`;
 const ALL = DATA.items, ORGS = DATA.orgs || {};
-let items = ALL, scope = "";
+const items = ALL;
 const orgOf = it => it.repo.split("/")[0];
 const coName = o => ORGS[o]?.name || o;
 const logo = (o, cls = "logo-img") => ORGS[o]?.logo ? `<img class="${cls}" src="${ORGS[o].logo}" alt="">` : `<span class="lph" aria-hidden="true">${esc(coName(o).slice(0, 1).toUpperCase())}</span>`;
@@ -416,7 +447,7 @@ const ago = iso => {
     if (s >= n) return `${Math.floor(s / n)}${u} ago`;
 };
 const evs = list => list.flatMap(i => (i.events || []).map(e => ({...e, url: i.url}))).sort((a, b) => b.at.localeCompare(a.at));
-let events = evs(ALL);
+const events = evs(ALL);
 const COLS = DATA.columns;
 const COL_VAR = {"To do": "--s-todo", "In progress": "--s-prog", "In review": "--s-review", "Done": "--s-done", "Closed": "--s-closed"};
 const inCol = c => items.filter(i => i.column === c);
@@ -437,7 +468,6 @@ $("handle").textContent = me ? "@" + me : "";
 const tick = () => $("updated").textContent = `Updated ${ago(DATA.generated)}`;
 tick(); setInterval(tick, 30000);
 function render() {
-events = evs(items);
 const open = items.filter(isOpen), attention = items.filter(i => i.tone === "you");
 const lastTheirs = events.find(e => !e.mine);
 $("lede").textContent = `${open.length} open contributions across ${new Set(open.map(i => i.repo)).size} repositories.`
@@ -580,6 +610,7 @@ pin.addEventListener("keydown", e => {
 plist.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) choose(+li.dataset.i); });
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.open ? closeDialog(pal) : openPalette(); } });
 
+document.addEventListener("keydown", e => { const t = e.key === "Enter" && e.target.closest("tr[data-doc]"); if (t) openDoc(items[+t.dataset.doc]); });
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-doc]");
   if (t) openDoc(items[+t.dataset.doc]);
@@ -599,17 +630,54 @@ sysDark.addEventListener("change", paintTheme);
 new MutationObserver(paintTheme).observe(root, {attributes: true, attributeFilter: ["data-theme"]});
 paintTheme();
 
+const VIEWS = ["overview", "projects", "activity", "board"];
+const companyPage = o => {
+  const l = ALL.filter(i => orgOf(i) === o), ev = evs(l), info = ORGS[o] || {};
+  const prs = l.filter(i => i.kind === "pr"), theirs = ev.filter(e => !e.mine), mine = ev.filter(e => e.mine);
+  const first = l.map(i => i.started).filter(Boolean).sort()[0];
+  const days = first ? Math.max(1, Math.round((Date.now() - new Date(first)) / 864e5)) : 0;
+  const host = u => { try { return new URL(/^https?:/.test(u) ? u : "https://" + u).host; } catch (e) { return u; } };
+  $("co-hero").innerHTML = `${logo(o)}<div><h1>${esc(coName(o))}</h1>${info.about ? `<p>${esc(info.about)}</p>` : ""}
+    <div class="links"><a href="${esc(info.url || "https://github.com/" + o)}" target="_blank" rel="noopener">github.com/${esc(o)}</a>
+    ${info.site ? `<a href="${esc(/^https?:/.test(info.site) ? info.site : "https://" + info.site)}" target="_blank" rel="noopener">${esc(host(info.site))}</a>` : ""}
+    ${first ? `<span>Contributing since ${esc(new Date(first).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}))}</span>` : ""}</div></div>`;
+  const reply = theirs[0];
+  $("co-kpis").innerHTML = [
+    {label: "Repositories", n: new Set(l.map(i => i.repo)).size, note: `${l.length} items tracked`},
+    {label: "Pull requests", n: prs.length, note: `${prs.filter(i => i.status === "Merged").length} merged, ${prs.filter(isOpen).length} open`},
+    {label: "Issues", n: l.length - prs.length, note: `${l.filter(i => i.kind !== "pr" && isOpen(i)).length} still open`},
+    {label: "Discussion", n: l.reduce((a, i) => a + (+i.comments || 0), 0), note: `${mine.length} actions by you`},
+    {label: "Replies from others", n: theirs.length, note: reply ? `Latest ${ago(reply.at)}` : "None yet"},
+    {label: "Days active", n: days, note: first ? `Since ${first}` : "Not started"},
+  ].map(k => `<div class="kpi"><span>${k.label}</span><b data-n="${k.n}" data-sfx="">${reduce ? k.n : 0}</b><small>${esc(k.note)}</small></div>`).join("");
+  $("co-repos").innerHTML = [...new Set(l.map(i => i.repo))].map(r => { const rl = l.filter(i => i.repo === r), latest = byUpdated(rl)[0];
+    return `<li><span><b>${esc(r.split("/").pop())}</b><small>${rl.length} ${rl.length === 1 ? "item" : "items"}, ${rl.filter(isOpen).length} open</small></span>
+      <span class="end"><span class="pill ${esc(latest.tone)}">${esc(latest.status)}</span></span></li>`; }).join("");
+  const people = [...new Set(theirs.map(e => e.who))].map(w => ({w, n: theirs.filter(e => e.who === w).length, at: theirs.find(e => e.who === w).at}));
+  const more = people.length - 6;
+  $("co-people").innerHTML = people.slice(0, 6).map(p => `<li><span class="fa" aria-hidden="true">${esc(p.w.slice(0, 2))}</span>
+    <span><b>${esc(p.w)}</b><small>${p.n} ${p.n === 1 ? "response" : "responses"}</small></span><span class="end">${esc(ago(p.at))}</span></li>`).join("")
+    + (more > 0 ? `<li><span><small>${more} more ${more === 1 ? "person" : "people"}</small></span></li>` : "")
+    || `<li><span><small>Nobody else has replied yet.</small></span></li>`;
+  $("co-items").innerHTML = byUpdated(l).map(it => `<tr data-doc="${ALL.indexOf(it)}" tabindex="0">
+    <td class="name"><b>${esc(it.title)}</b><small>${esc(short(it.repo))}#${it.number}</small></td><td><span class="tag">${it.kind === "pr" ? "PR" : "Issue"}</span></td>
+    <td><span class="pill ${esc(it.tone)}">${esc(it.status)}</span></td><td class="num">${esc(it.comments)}</td><td>${esc(it.started || "")}</td><td>${esc(ago(it.updated))}</td></tr>`).join("");
+  $("co-feed").innerHTML = ev.map(e => `<li class="${e.mine ? "mine" : "theirs"}"><span class="fa" aria-hidden="true">${esc((e.mine ? "You" : e.who).slice(0, 2))}</span>
+    <div><b>${e.mine ? "You" : esc(e.who)}</b> ${esc(e.what)} on <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(short(e.ref))}</a>
+    <time datetime="${esc(e.at)}">${esc(ago(e.at))}</time></div></li>`).join("") || `<li>No activity yet.</li>`;
+};
 const route = () => {
   const o = location.hash.startsWith("#co-") ? location.hash.slice(4) : "";
-  scope = orgs.includes(o) ? o : "";
-  items = scope ? ALL.filter(i => orgOf(i) === scope) : ALL;
-  $("title").textContent = scope ? coName(scope) : "Overview";
-  $("crumb").textContent = scope ? coName(scope) : "Overview";
-  $("title-logo").innerHTML = scope ? logo(scope) : "";
-  $("back").hidden = !scope; $("cos").hidden = !!scope;
-  document.title = scope ? `${coName(scope)} | ${DATA.public ? "Contributions" : "Contributions"}` : (DATA.public ? "Contributions" : "Contributions");
-  document.querySelectorAll("#co-nav a").forEach(a => a.classList.toggle("on", a.dataset.co === scope));
-  render();
+  const co = orgs.includes(o) ? o : "";
+  VIEWS.forEach(id => $(id).hidden = !!co);
+  document.querySelector(".tabs").hidden = !!co;
+  $("company").hidden = !co;
+  $("crumb").textContent = co ? coName(co) : "Overview";
+  const brand = DATA.public ? "Contributions" : "Contributions";
+  document.title = co ? `${coName(co)} | ${brand}` : brand;
+  document.querySelectorAll("#co-nav a").forEach(a => a.classList.toggle("on", a.dataset.co === co));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", !co && a.getAttribute("href") === "#overview"));
+  if (co) { companyPage(co); countUp(); }
 };
 addEventListener("hashchange", () => { route(); scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"}); });
 document.addEventListener("click", e => {
@@ -633,6 +701,7 @@ if (!reduce) document.querySelectorAll(".kpi b").forEach(el => {
   requestAnimationFrame(step);
 });
 }
+render();
 route();
 }
 </script>

@@ -154,7 +154,9 @@ def company(org):
             logo = f"data:{r.headers.get_content_type()};base64,{base64.b64encode(r.read()).decode()}"
     except OSError as e:
         print(f"logo for {org}: {e}", file=sys.stderr)
-    return {"name": info.get("name") or org, "logo": logo}
+    return {"name": info.get("name") or org, "logo": logo, "url": info.get("html_url") or f"https://github.com/{org}",
+            "about": info.get("description") or info.get("bio") or "", "site": info.get("blog") or "",
+            "since": (info.get("created_at") or "")[:4]}
 
 
 def write_markdown(rows, stamp):
