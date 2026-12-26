@@ -416,7 +416,7 @@ if (attention.length) {
         why: firstPoint(it?.doc?.["R&D"]) || it.note || it.title, it};
 }
 $("next").innerHTML = `<div><h2>${esc(nx.title)}</h2><p class="why">${esc(nx.why)}</p></div>
-  <div class="cta-row"><button class="ghost" type="button" data-doc="${items.indexOf(nx.it)}">View notes</button>
+  <div class="cta-row"><button class="ghost" type="button" data-doc="${items.indexOf(nx.it)}">${DATA.public ? "Details" : "View notes"}</button>
   <a class="cta" href="${esc(nx.it.url)}" target="_blank" rel="noopener">Open on GitHub ${ARROW}</a></div>`;
 
 const prs = items.filter(i => i.kind === "pr"), openPrs = prs.filter(isOpen);
