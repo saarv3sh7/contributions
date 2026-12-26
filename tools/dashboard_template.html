@@ -776,15 +776,20 @@ const apply = ({at, list}) => {
   tiles(); render(); route(); tick();
 };
 (async () => {
-  try {
-    const timeout = new Promise((_, no) => setTimeout(() => no(new Error("timed out")), 10000));
-    const live = {at: new Date().toISOString(), list: await Promise.race([Promise.all(ALL.map(statusOf)), timeout])};
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const shown = wait(1000);
+  let loaded = false;
+  const fetching = Promise.all(ALL.map(statusOf)).then(list => {
+    const live = {at: new Date().toISOString(), list};
     try { localStorage.setItem(LIVE, JSON.stringify(live)); } catch (e) {}
     apply(live);
-  } catch (e) {
-    console.warn("Live status unavailable, showing saved data:", e.message);
-    try { const last = JSON.parse(localStorage.getItem(LIVE) || "null"); if (last) apply(last); } catch (x) {}
-  }
+    if (loaded) countUp();
+    return true;
+  }).catch(e => { console.warn("Live status unavailable, showing saved data:", e.message); return false; });
+  const fresh = await Promise.race([fetching, wait(1500).then(() => false)]);
+  if (!fresh) try { const last = JSON.parse(localStorage.getItem(LIVE) || "null"); if (last) apply(last); } catch (x) {}
+  await shown;
+  loaded = true;
   $("loader").classList.add("done");
   countUp();
 })();
