@@ -23,7 +23,8 @@
     "kind": "issue",
     "title": "Reports should contain the count of URLs scanned",
     "started": "2026-12-26",
-    "note": "Claimed the JSON Plus part. Next idea: XML Plus report."
+    "note": "XML Plus done locally (nodesActivelyScanned attribute, 2 tests). Claim and push need approval.",
+    "board": "In progress"
   },
   {
     "repo": "zaproxy/zaproxy",
