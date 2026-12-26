@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --side: #fbfbfb; --panel: #ffffff; --sunk: #fbfbfb; --line: #eae8ec;
+    --ink: #2c2c2e; --ink-2: #4a4a4e; --ink-3: #6b6b70;
+    --accent: #dcf365; --accent-ink: #2c2c2e; --accent-soft: #f3fbd0; --accent-text: #2c2c2e; --focus: #2c2c2e;
+    --red: #c4271b; --amber: #8a5a00; --green: #1a7f37; --slate: #6b6b70;
+    --s-todo: #8d8d8f; --s-prog: #c98a12; --s-review: #1f5fd1; --s-done: #1a7f37; --s-closed: #cbcdd5;
+    --you-c: #cbcdd5; --them-c: #2c2c2e;
+    --rail: #2c2c2e; --rail-ink: #fbfbfb; --rail-ink-2: #b4b4b9; --rail-hover: #3a3a3c; --rail-line: #48484a;
+    --shadow: 0 0 0 1px #eae8ec, 0 1px 2px rgb(44 44 46 / 4%);
+    --shadow-up: 0 0 0 1px #eae8ec, 0 8px 24px rgb(44 44 46 / 8%);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --display: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+    --bg: #1c1c1e; --side: #1c1c1e; --panel: #2c2c2e; --sunk: #242426; --line: #3a3a3c;
+    --ink: #fbfbfb; --ink-2: #cbcdd5; --ink-3: #a1a1a6;
+    --accent: #dcf365; --accent-ink: #2c2c2e; --accent-soft: #3b4220; --accent-text: #dcf365; --focus: #dcf365;
+    --red: #ff7b72; --amber: #f0bd5a; --green: #57d27f; --slate: #a1a1a6;
+    --s-todo: #8d8d8f; --s-prog: #f0bd5a; --s-review: #7fb2ff; --s-done: #57d27f; --s-closed: #48484a;
+    --you-c: #5a5a5e; --them-c: #dcf365;
+    --rail: #141416; --rail-ink: #fbfbfb; --rail-ink-2: #a1a1a6; --rail-hover: #2c2c2e; --rail-line: #3a3a3c;
+    --shadow: 0 0 0 1px #3a3a3c; --shadow-up: 0 0 0 1px #3a3a3c, 0 12px 32px rgb(0 0 0 / 45%); } }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --bg: #1c1c1e; --side: #1c1c1e; --panel: #2c2c2e; --sunk: #242426; --line: #3a3a3c;
+    --ink: #fbfbfb; --ink-2: #cbcdd5; --ink-3: #a1a1a6;
+    --accent: #dcf365; --accent-ink: #2c2c2e; --accent-soft: #3b4220; --accent-text: #dcf365; --focus: #dcf365;
+    --red: #ff7b72; --amber: #f0bd5a; --green: #57d27f; --slate: #a1a1a6;
+    --s-todo: #8d8d8f; --s-prog: #f0bd5a; --s-review: #7fb2ff; --s-done: #57d27f; --s-closed: #48484a;
+    --you-c: #5a5a5e; --them-c: #dcf365;
+    --rail: #141416; --rail-ink: #fbfbfb; --rail-ink-2: #a1a1a6; --rail-hover: #2c2c2e; --rail-line: #3a3a3c;
+    --shadow: 0 0 0 1px #3a3a3c; --shadow-up: 0 0 0 1px #3a3a3c, 0 12px 32px rgb(0 0 0 / 45%); }
+  :root[data-theme=light] { color-scheme: light; }
+  @media (prefers-contrast: more) { :root { --ink-2: var(--ink); --ink-3: var(--ink); --line: var(--ink); } }
+
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 5rem; }
+  body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
+         font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; caret-color: var(--ink); accent-color: var(--ink);
+         scrollbar-color: var(--line) transparent; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  h1, h2, h3, h4 { text-wrap: balance; } p, li { text-wrap: pretty; }
+  .ext { width: .875em; height: .875em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.08em; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  .mono { font: 12px/1.3 "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+  .app { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; background: var(--rail); color: var(--rail-ink);
+          padding: 1.125rem .875rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .logo { display: flex; align-items: center; gap: .625rem; padding: .25rem .5rem; }
+  .mark { width: 1.75rem; height: 1.75rem; border-radius: .5rem; background: var(--accent); color: var(--accent-ink);
+          display: grid; place-items: center; font: 600 13px/1 var(--sans); letter-spacing: -0.02em; flex: none; }
+  .logo b { font: 600 17px/1 var(--display); letter-spacing: -0.02em; }
+  .side .logo b { color: var(--rail-ink); }
+  .navlist { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .navlist a { display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+               padding: .5rem .625rem; border-radius: .5rem; color: var(--rail-ink-2); font-weight: 500; font-size: 14px;
+               min-height: 2.25rem; transition: background .15s, color .15s; }
+  .navlist a:hover { background: var(--rail-hover); color: var(--rail-ink); }
+  .navlist a.on { background: var(--accent); color: var(--accent-ink); }
+  .navlist a.on small { color: var(--accent-ink); }
+  .navlist small { color: var(--rail-ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: .5rem; }
+  .k-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 2.5rem;
+           padding: .5rem .75rem; border: 1px solid var(--rail-line); border-radius: .625rem; background: var(--rail-hover);
+           color: var(--rail-ink-2); cursor: pointer; font-size: 14px; }
+  .k-btn kbd { font: 12px "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; color: var(--rail-ink-2); background: var(--rail-line);
+               border-radius: .3125rem; padding: .0625rem .375rem; }
+  .k-btn:hover { color: var(--rail-ink); }
+  .side .avatar { background: var(--accent); color: var(--accent-ink); }
+  .me { display: flex; align-items: center; gap: .625rem; padding: .375rem .5rem; font-size: 13px; color: var(--rail-ink); line-height: 1.3; }
+  .me small { color: var(--rail-ink-2); }
+  .avatar { width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink); color: var(--bg);
+            display: grid; place-items: center; font: 600 13px/1 var(--sans); flex: none; }
+
+  .content { padding: 0 2rem 4rem; max-width: 1320px; width: 100%; }
+  .top { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+         gap: 1rem; margin: 0 -2rem .75rem; padding: .4375rem 2rem; min-height: 3.25rem;
+         background: color-mix(in srgb, var(--bg) 72%, transparent);
+         border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+         backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+  @media (prefers-reduced-transparency: reduce) { .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  .crumb { color: var(--ink-3); font-size: 13px; }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .top-right { display: flex; align-items: center; gap: 1rem; }
+  .live { color: var(--ink-3); font-size: 12px; }
+  .hi { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: 13px; }
+  .hi .avatar { width: 1.625rem; height: 1.625rem; font-size: 12px; }
+  .theme { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+           background: var(--panel); border: 0; box-shadow: var(--shadow); color: var(--ink); transition: transform .1s ease-out; }
+  .theme:active { transform: scale(.94); }
+  .theme svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .sun { display: none; }
+  .is-dark .theme .sun { display: inline; } .is-dark .theme .moon { display: none; }
+  .mobile-brand { display: none; }
+  .tabs { display: none; gap: .375rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 0 1rem .25rem; scrollbar-width: none; }
+  .tabs a { flex: none; padding: .5rem .875rem; border-radius: 2rem; background: var(--panel); box-shadow: var(--shadow);
+            font-size: 14px; font-weight: 500; min-height: 2.5rem; display: flex; align-items: center; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side, .crumb, .live { display: none; }
+    .top { margin: 0 -1rem .75rem; padding: .375rem 1rem; }
+    .theme { width: 2.75rem; height: 2.75rem; }
+    .content { padding: 0 1rem 3rem; }
+    .mobile-brand, .tabs { display: flex; }
+  }
+
+  h1.title { font: 600 clamp(28px, 3vw, 34px)/1.1 var(--display); letter-spacing: -0.03em; margin: .5rem 0 .25rem; }
+  .lede { color: var(--ink-2); margin: 0 0 1.5rem; max-width: 62ch; }
+
+  .panel { background: var(--panel); border-radius: 1rem; box-shadow: var(--shadow); }
+  .pad { padding: 1.25rem 1.375rem; }
+  .sec { margin-top: 2.5rem; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .875rem; flex-wrap: wrap; }
+  .sec-head h2 { font: 600 20px/1.2 var(--display); letter-spacing: -0.02em; margin: 0; }
+  .sec-head p { margin: 0; color: var(--ink-3); font-size: 13px; }
+  h3.ph { font-size: 14px; font-weight: 600; margin: 0; }
+
+  .next { display: flex; justify-content: space-between; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap; }
+  .next h2 { font: 600 20px/1.3 var(--display); letter-spacing: -0.02em; margin: 0; }
+  .next p.why { color: var(--ink-2); margin: .375rem 0 0; font-size: 14px; max-width: 70ch; }
+  .cta { display: inline-flex; align-items: center; gap: .5rem; background: var(--accent); color: var(--accent-ink);
+         font-weight: 600; font-size: 14px; padding: .6875rem 1.125rem; border-radius: .625rem; min-height: 2.75rem;
+         border: 0; cursor: pointer; transition: transform .1s ease-out, filter .15s; white-space: nowrap; }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: scale(.97); }
+  .cta-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .ghost { background: none; border: 0; color: var(--ink-2); font-weight: 500; font-size: 14px; cursor: pointer;
+           padding: .6875rem .75rem; min-height: 2.75rem; border-radius: .625rem; }
+  .ghost:hover { color: var(--ink); background: var(--sunk); }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1rem; }
+  .kpi { padding: 1.125rem 1.375rem 1.25rem; }
+  .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpi span { color: var(--ink-3); font-size: 13px; }
+  .kpi b { display: block; font: 600 28px/1.1 var(--display); letter-spacing: -0.03em; margin-top: .375rem; font-variant-numeric: tabular-nums; }
+  .kpi small { display: block; color: var(--ink-3); font-size: 12px; margin-top: .375rem; }
+  .kpi.alert b { color: var(--red); }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi + .kpi { border-left: 0; } .kpi { border-top: 1px solid var(--line); }
+    .kpi:first-child { border-top: 0; grid-column: 1 / -1; } .kpi:nth-child(odd):not(:first-child) { border-left: 1px solid var(--line); } }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .ptop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .legend { display: flex; gap: 1rem; font-size: 12px; color: var(--ink-3); margin: 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: .375rem; }
+  .sw { width: .5rem; height: .5rem; border-radius: 2px; display: inline-block; flex: none; }
+
+  .chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: .375rem; align-items: end; height: 9.5rem;
+           border-bottom: 1px solid var(--line); }
+  .day { display: flex; flex-direction: column-reverse; height: 100%; gap: 2px; }
+  .seg { border-radius: 4px 4px 1px 1px; transform-origin: bottom; animation: grow .6s var(--ease) backwards;
+         animation-delay: calc(.25s + var(--i) * 35ms); }
+  .seg.mine { background: var(--you-c); } .seg.theirs { background: var(--them-c); }
+  .axis { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: .375rem; margin-top: .375rem;
+          font-size: 12px; color: var(--ink-3); text-align: center; font-variant-numeric: tabular-nums; }
+  .note { color: var(--ink-3); font-size: 13px; margin: .875rem 0 0; }
+
+  .mix { display: flex; height: .625rem; border-radius: 1rem; overflow: hidden; background: var(--sunk); gap: 2px; }
+  .mix span { transform-origin: left; animation: fill .7s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * 90ms); }
+  .mix-list { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .mix-list li { display: flex; justify-content: space-between; align-items: center; padding: .5625rem 0;
+                 border-top: 1px solid var(--line); font-size: 14px; }
+  .mix-list li:first-child { border-top: 0; }
+  .mix-list span { display: flex; align-items: center; gap: .5rem; color: var(--ink-2); }
+  .mix-list b { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12px; padding: .75rem 1.375rem;
+       border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: .875rem 1.375rem; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--sunk); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .name b { display: block; font-weight: 600; }
+  .name small { color: var(--ink-3); font-size: 12px; }
+  @media (max-width: 600px) { table { font-size: 13px; } th, td { padding: .75rem .875rem; }
+    .scroll .name { position: sticky; inset-inline-start: 0; background: var(--panel); } }
+
+  .pill { display: inline-flex; align-items: center; gap: .375rem; font-size: 12px; font-weight: 600;
+          padding: .125rem .4375rem; border-radius: 3px; white-space: nowrap; }
+  .you { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+  .wait { color: var(--amber); background: color-mix(in srgb, var(--amber) 13%, transparent); }
+  .good, .win { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .done { color: var(--slate); background: color-mix(in srgb, var(--slate) 13%, transparent); }
+
+  .feed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .25rem 2rem; }
+  .feed li { display: flex; gap: .75rem; align-items: flex-start; padding: .625rem 0; font-size: 14px; color: var(--ink-2); }
+  .fa { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; flex: none;
+        font: 600 11px/1 var(--sans); background: var(--sunk); color: var(--ink-2); text-transform: uppercase; }
+  .theirs .fa { background: var(--accent); color: var(--accent-ink); }
+  .feed b { color: var(--ink); font-weight: 600; }
+  .feed a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .feed time { display: block; color: var(--ink-3); font-size: 12px; margin-top: .125rem; }
+  .feed a:hover { text-decoration-color: var(--ink); }
+
+  .board { display: grid; grid-template-columns: repeat(5, minmax(13rem, 1fr)); gap: .875rem; overflow-x: auto;
+           padding-bottom: .5rem; scroll-snap-type: x proximity; }
+  .column { background: var(--sunk); border-radius: 1rem; padding: .75rem; min-height: 13rem; scroll-snap-align: start;
+            animation: fade .5s var(--ease) backwards; }
+  .col-head { display: flex; justify-content: space-between; align-items: center; padding: .25rem .375rem .75rem; }
+  .col-head h3 { font-size: 13px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: .5rem; }
+  .count { font-size: 12px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  button.card { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; background: var(--panel);
+                border-radius: .75rem; padding: .875rem; margin-bottom: .625rem; box-shadow: var(--shadow);
+                transition: box-shadow .2s var(--ease), transform .2s var(--ease);
+                animation: travel var(--dur, .7s) var(--ease) backwards; animation-delay: var(--delay, 0s); }
+  .card:hover { box-shadow: var(--shadow-up); transform: translateY(-2px); }
+  .card:active { transform: scale(.985); transition-duration: .08s; }
+  .card-top { display: flex; justify-content: space-between; gap: .5rem; color: var(--ink-3); align-items: center; }
+  .card-top .mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 3px; padding: 0 .375rem; flex: none; }
+  .card h4 { font-size: 14px; line-height: 1.4; font-weight: 600; margin: .5rem 0 .625rem; }
+  .card-meta { display: flex; justify-content: space-between; gap: .5rem; margin-top: .75rem; font-size: 12px; color: var(--ink-3); }
+  .card-meta span:last-child { white-space: nowrap; }
+  .needs { margin-top: .5rem; font-size: 12px; font-weight: 600; color: var(--red); }
+
+
+  dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel); }
+  dialog::backdrop { background: rgb(4 20 28 / 42%); animation: fade .25s var(--ease); }
+  dialog.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(36rem, 100vw); box-shadow: var(--shadow-up); }
+  dialog.drawer[open] { animation: slide .38s var(--ease); }
+  dialog.drawer.closing { animation: slide-out .24s ease-in forwards; }
+  dialog.palette.closing { animation: fade-out .16s ease-in forwards; }
+  dialog.closing::backdrop { animation: fade-out .24s ease-in forwards; }
+  .d-head { position: sticky; top: 0; background: var(--panel); padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--line); z-index: 1; }
+  .d-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--ink-3); }
+  .close { background: var(--sunk); border: 0; border-radius: .5rem; padding: .375rem .875rem; cursor: pointer; min-height: 2.25rem; font-size: 14px; }
+  .d-head h2 { font: 600 22px/1.25 var(--display); letter-spacing: -0.02em; margin: .625rem 0 .75rem; }
+  .d-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: 13px; color: var(--ink-3); }
+  .gh { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .d-body { padding: .5rem 1.5rem 2.5rem; }
+  .d-sec { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+  .d-sec:last-of-type { border-bottom: 0; }
+  .d-sec h3 { font-size: 13px; font-weight: 600; margin: 0 0 .625rem; color: var(--ink-2); }
+  .d-sec h3 span { font-weight: 400; color: var(--ink-3); }
+  .d-sec p, .d-sec li { font-size: 15px; max-width: 62ch; }
+  .d-sec p { margin: 0 0 .5rem; }
+  .d-sec ul { margin: 0; padding-left: 1.125rem; }
+  .d-sec li { margin-bottom: .4375rem; }
+  .d-sec code { font: 13px "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; background: var(--sunk); padding: .0625rem .3125rem; border-radius: .3125rem; overflow-wrap: anywhere; }
+  .d-missing { color: var(--ink-3); font-size: 14px; }
+  .d-foot { color: var(--ink-3); font-size: 13px; margin-top: 1rem; }
+
+  dialog.palette { margin: 12vh auto auto; width: min(38rem, calc(100vw - 2rem)); border-radius: 1rem; box-shadow: var(--shadow-up); }
+  dialog.palette[open] { animation: pop .22s var(--ease); }
+  .pal-in { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink);
+            font: 16px var(--sans); padding: 1rem 1.25rem; outline: none; }
+  .pal-list { list-style: none; margin: 0; padding: .375rem; max-height: 50vh; overflow-y: auto; }
+  .pal-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .625rem .875rem;
+                 border-radius: .625rem; cursor: pointer; font-size: 14px; min-height: 2.75rem; }
+  .pal-list li[aria-selected=true] { background: var(--sunk); }
+  .pal-list small { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+  .pal-empty { color: var(--ink-3); }
+  .pal-foot { display: flex; gap: 1rem; padding: .625rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+
+  @keyframes travel { from { opacity: 0; transform: translateX(var(--from, 0)); } 30% { opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(.375rem); } }
+  @keyframes grow { from { transform: scaleY(0); } }
+  @keyframes fill { from { transform: scaleX(0); } }
+  @keyframes slide { from { transform: translateX(100%); } }
+  @keyframes slide-out { to { transform: translateX(100%); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.97) translateY(-.5rem); } }
+  @media (max-width: 1100px) { .card { --from: 0px !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, ::backdrop { animation: none !important; transition: none !important; } }
+</style>
+<script>try { const t = localStorage.getItem("of-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Sidebar">
+    <div class="logo"><span class="mark" aria-hidden="true">C</span><b>Contributions</b></div>
+    <nav aria-label="Sections">
+      <ul class="navlist" id="nav">
+        <li><a href="#overview" class="on">Overview</a></li>
+        <li><a href="#projects">Projects <small id="n-proj"></small></a></li>
+        <li><a href="#activity">Activity</a></li>
+        <li><a href="#board">Board <small id="n-board"></small></a></li>
+      </ul>
+    </nav>
+    <div class="side-foot">
+      <button class="k-btn" type="button" data-palette>Search <kbd>⌘K</kbd></button>
+      <div class="me"><span class="avatar" aria-hidden="true">S</span><span>Sarvesh<br><small id="handle"></small></span></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="top">
+      <div class="mobile-brand logo"><span class="mark" aria-hidden="true">C</span><b>Contributions</b></div>
+      <div class="crumb">Contributions / <b>Overview</b></div>
+      <div class="top-right">
+        <span class="live" id="updated" aria-live="polite"></span>
+        <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+        <div class="hi"><span>Hi Sarvesh</span><span class="avatar" aria-hidden="true">S</span></div>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#projects">Projects</a><a href="#activity">Activity</a><a href="#board">Board</a>
+      <a href="#search" data-palette>Search</a>
+    </nav>
+
+    <section id="overview">
+      <h1 class="title">Overview</h1>
+      <p class="lede" id="lede"></p>
+      <div class="panel pad next" id="next"></div>
+      <div class="panel kpis" id="kpis" aria-label="Key figures"></div>
+      <div class="grid">
+        <section class="panel pad" aria-labelledby="chart-h">
+          <div class="ptop"><h3 class="ph" id="chart-h">Activity, last 14 days</h3>
+            <ul class="legend"><li><i class="sw" style="background:var(--you-c)"></i>You</li><li><i class="sw" style="background:var(--them-c)"></i>Maintainers</li></ul></div>
+          <div class="chart" id="chart" role="img"></div>
+          <div class="axis" id="axis" aria-hidden="true"></div>
+          <p class="note" id="chart-note"></p>
+        </section>
+        <section class="panel pad" aria-labelledby="mix-h">
+          <div class="ptop"><h3 class="ph" id="mix-h">Status</h3></div>
+          <div class="mix" id="mix" role="img"></div>
+          <ul class="mix-list" id="mix-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="sec" id="projects">
+      <div class="sec-head"><h2>Ongoing projects</h2><p>Grouped by repository</p></div>
+      <div class="panel scroll">
+        <table><thead><tr><th scope="col">Project</th><th scope="col" class="num">Items</th><th scope="col" class="num">Open</th>
+          <th scope="col" class="num">In review</th><th scope="col" class="num">Done</th><th scope="col">Latest</th><th scope="col">Last activity</th></tr></thead>
+          <tbody id="projects-body"></tbody></table>
+      </div>
+    </section>
+
+    <section class="sec" id="activity">
+      <div class="sec-head"><h2>Recent activity</h2><p>Newest first</p></div>
+      <div class="panel pad"><ol class="feed" id="feed"></ol></div>
+    </section>
+
+    <section class="sec" id="board">
+      <div class="sec-head"><h2>Board</h2><p id="board-hint">Select a card for its issue, solution and R&amp;D notes</p></div>
+      <div class="board" id="board-cols"></div>
+    </section>
+
+  </main>
+</div>
+
+<dialog class="drawer" id="drawer" aria-labelledby="d-title"></dialog>
+<dialog class="palette" id="palette" aria-label="Search">
+  <input class="pal-in" id="pal-in" type="search" placeholder="Search contributions and sections" autocomplete="off"
+         role="combobox" aria-controls="pal-list" aria-expanded="true">
+  <ul class="pal-list" id="pal-list" role="listbox"></ul>
+  <div class="pal-foot"><span>Arrow keys to move</span><span>Enter to open</span><span>Esc to close</span></div>
+</dialog>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const ARROW = `<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>`;
+const items = DATA.items;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const short = r => r.replace(/^zaproxy\//, "");
+const ago = iso => {
+  if (!iso) return "";
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "just now";
+  for (const [n, u] of [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]])
+    if (s >= n) return `${Math.floor(s / n)}${u} ago`;
+};
+const events = items.flatMap(i => (i.events || []).map(e => ({...e, url: i.url}))).sort((a, b) => b.at.localeCompare(a.at));
+const COLS = DATA.columns;
+const COL_VAR = {"To do": "--s-todo", "In progress": "--s-prog", "In review": "--s-review", "Done": "--s-done", "Closed": "--s-closed"};
+const inCol = c => items.filter(i => i.column === c);
+const isOpen = i => !["Done", "Closed"].includes(i.column);
+const byUpdated = list => [...list].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+const firstPoint = html => { const d = document.createElement("div"); d.innerHTML = html || ""; return (d.querySelector("li") || d).textContent.trim(); };
+
+const me = events.find(e => e.mine)?.who || "";
+$("handle").textContent = me ? "@" + me : "";
+const tick = () => $("updated").textContent = `Updated ${ago(DATA.generated)}`;
+tick(); setInterval(tick, 30000);
+const open = items.filter(isOpen), attention = items.filter(i => i.tone === "you");
+const lastTheirs = events.find(e => !e.mine);
+$("lede").textContent = `${open.length} open contributions across ${new Set(open.map(i => i.repo)).size} repositories.`
+  + (lastTheirs ? ` Maintainers last responded ${ago(lastTheirs.at)}.` : "");
+$("n-proj").textContent = new Set(items.map(i => i.repo)).size;
+$("n-board").textContent = items.length;
+if (DATA.public) $("board-hint").textContent = "Select a card for its details";
+
+let nx;
+if (attention.length) {
+  const it = byUpdated(attention)[0];
+  nx = {title: `Respond on ${short(it.repo)}#${it.number}`,
+        why: it.replies?.length ? `${it.replies.join(", ")} replied. ${it.title}.` : `${it.status}. ${it.title}.`, it};
+} else {
+  const review = byUpdated(inCol("In review"))[0], todo = byUpdated(inCol("To do"))[0];
+  const it = review || todo || items[0];
+  nx = {title: review ? `Waiting on review for ${short(it.repo)}#${it.number}` : `Pick up ${short(it.repo)}#${it.number}`,
+        why: firstPoint(it?.doc?.["R&D"]) || it.note || it.title, it};
+}
+$("next").innerHTML = `<div><h2>${esc(nx.title)}</h2><p class="why">${esc(nx.why)}</p></div>
+  <div class="cta-row"><button class="ghost" type="button" data-doc="${items.indexOf(nx.it)}">View notes</button>
+  <a class="cta" href="${esc(nx.it.url)}" target="_blank" rel="noopener">Open on GitHub ${ARROW}</a></div>`;
+
+const prs = items.filter(i => i.kind === "pr"), openPrs = prs.filter(isOpen);
+const checks = openPrs.map(i => /^(\d+)\/(\d+)/.exec(i.checks || "")).filter(Boolean);
+const passed = checks.reduce((a, m) => a + +m[1], 0), total = checks.reduce((a, m) => a + +m[2], 0);
+const kpis = [
+  {label: "Open contributions", n: open.length, note: `${items.length} tracked in total`},
+  {label: "Needs attention", n: attention.length, note: attention.length ? "Replies, changes or failing checks" : "No action required", alert: attention.length > 0},
+  {label: "In review", n: inCol("In review").length, note: `${prs.length} pull requests opened`},
+  {label: "Merged", n: prs.filter(i => i.status === "Merged").length, note: "Accepted upstream"},
+  {label: "Checks passing", n: total ? Math.round(passed / total * 100) : null, sfx: "%", note: total ? `${passed} of ${total} on open PRs` : "No open PRs"},
+];
+$("kpis").innerHTML = kpis.map(k => `<div class="kpi ${k.alert ? "alert" : ""}"><span>${k.label}</span>
+  <b data-n="${k.n ?? ""}" data-sfx="${k.sfx || ""}">${k.n == null ? "–" : (reduce ? k.n : 0) + (k.sfx || "")}</b><small>${esc(k.note)}</small></div>`).join("");
+
+const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
+const perDay = days.map(d => { const k = dayKey(d), l = events.filter(e => dayKey(new Date(e.at)) === k);
+  return {d, mine: l.filter(e => e.mine).length, theirs: l.filter(e => !e.mine).length}; });
+const peak = Math.max(1, ...perDay.map(p => p.mine + p.theirs));
+$("chart").innerHTML = perDay.map((p, i) => `<div class="day" title="${p.d.toDateString()}: ${p.mine} by you, ${p.theirs} by maintainers">
+  ${p.mine ? `<span class="seg mine" style="height:${p.mine / peak * 100}%;--i:${i}"></span>` : ""}
+  ${p.theirs ? `<span class="seg theirs" style="height:${p.theirs / peak * 100}%;--i:${i}"></span>` : ""}</div>`).join("");
+$("axis").innerHTML = perDay.map((p, i) => `<span>${i % 2 ? "" : p.d.getDate()}</span>`).join("");
+const sm = perDay.reduce((a, p) => a + p.mine, 0), st = perDay.reduce((a, p) => a + p.theirs, 0);
+$("chart").setAttribute("aria-label", `Last 14 days: ${sm} actions by you, ${st} by maintainers`);
+$("chart-note").textContent = `${sm} actions by you and ${st} by maintainers in the last 14 days.`;
+
+const mix = COLS.map(c => ({c, n: inCol(c).length}));
+$("mix").innerHTML = mix.filter(m => m.n).map((m, i) => `<span style="flex:${m.n};background:var(${COL_VAR[m.c]});--i:${i}"></span>`).join("");
+$("mix").setAttribute("aria-label", mix.map(m => `${m.c} ${m.n}`).join(", "));
+$("mix-list").innerHTML = mix.map(m => `<li><span><i class="sw" style="background:var(${COL_VAR[m.c]})"></i>${m.c}</span><b>${m.n}</b></li>`).join("");
+
+const repos = [...new Set(items.map(i => i.repo))];
+$("projects-body").innerHTML = repos.map((r, i) => {
+  const l = items.filter(x => x.repo === r), latest = byUpdated(l)[0];
+  return `<tr style="--i:${i}"><td class="name"><b>${esc(r.split("/").pop())}</b><small>${esc(r)}</small></td>
+    <td class="num">${l.length}</td><td class="num">${l.filter(isOpen).length}</td>
+    <td class="num">${l.filter(x => x.column === "In review").length}</td><td class="num">${l.filter(x => x.column === "Done").length}</td>
+    <td><span class="pill ${esc(latest.tone)}">${esc(latest.status)}</span></td><td>${esc(ago(latest.updated))}</td></tr>`;
+}).join("");
+
+$("feed").innerHTML = events.slice(0, 12).map((e, i) => `<li class="${e.mine ? "mine" : "theirs"}" style="--i:${i}">
+  <span class="fa" aria-hidden="true">${esc((e.mine ? "You" : e.who).slice(0, 2))}</span>
+  <div><b>${e.mine ? "You" : esc(e.who)}</b> ${esc(e.what)} on <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(short(e.ref))}</a>
+  <time datetime="${esc(e.at)}">${esc(ago(e.at))}</time></div></li>`).join("") || `<li>No activity yet.</li>`;
+
+let k = 0;
+$("board-cols").innerHTML = COLS.map((c, ci) => {
+  const l = inCol(c);
+  const cards = l.map(it => `<button class="card" type="button" data-doc="${items.indexOf(it)}" aria-haspopup="dialog"
+      style="--from: calc(${-ci} * (100% + 2.5rem)); --dur: ${0.55 + ci * 0.12}s; --delay: ${0.15 + k++ * 0.08}s"
+      aria-label="${esc(it.title)}, ${esc(it.status)}. Open notes">
+    <div class="card-top"><span class="mono">${esc(short(it.repo))}#${it.number}</span><span class="tag">${it.kind === "pr" ? "PR" : "Issue"}</span></div>
+    <h4>${esc(it.title)}</h4>
+    <span class="pill ${esc(it.tone)}">${esc(it.status)}</span>
+    ${it.tone === "you" ? `<div class="needs">${it.replies?.length ? "Reply from " + esc(it.replies.join(", ")) : "Needs your attention"}</div>` : ""}
+    <div class="card-meta"><span>${it.checks && it.checks !== "none" ? "Checks " + esc(it.checks) : esc(it.comments) + " comments"}</span><span>${esc(ago(it.updated))}</span></div>
+  </button>`).join("");
+  return `<div class="column" style="animation-delay:${ci * 60}ms" aria-labelledby="col-${ci}">
+    <div class="col-head"><h3 id="col-${ci}"><i class="sw" style="background:var(${COL_VAR[c]})"></i>${c}</h3><span class="count">${l.length}</span></div>
+    ${cards}</div>`;
+}).join("");
+
+const closeDialog = d => {
+  if (reduce || !d.open) return d.close();
+  d.classList.add("closing");
+  d.addEventListener("animationend", () => { d.classList.remove("closing"); d.close(); }, {once: true});
+};
+for (const d of [$("drawer"), $("palette")]) {
+  d.addEventListener("cancel", e => { e.preventDefault(); closeDialog(d); });
+  d.addEventListener("click", e => {
+    const r = d.getBoundingClientRect();
+    if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) closeDialog(d);
+  });
+}
+
+const SECTIONS = [["Issue"], ["Solution"], ["R&D"]];
+const docFile = it => `docs/${it.repo.split("/").pop()}-${it.number}.md`;
+const openDoc = it => {
+  const doc = it.doc || {}, d = $("drawer");
+  d.innerHTML = `<div class="d-head"><div class="d-top"><span class="mono">${esc(it.repo)}#${it.number}</span>
+      <button class="close" type="button" data-close>Close</button></div>
+    <h2 id="d-title">${esc(it.title)}</h2>
+    <div class="d-meta"><span class="pill ${esc(it.tone)}">${esc(it.status)}</span><span>${esc(it.column)}</span>
+      <span>Started ${esc(it.started)}</span><a class="gh" href="${esc(it.url)}" target="_blank" rel="noopener">Open on GitHub ${ARROW}</a></div></div>
+    <div class="d-body">${DATA.public ? "" : SECTIONS.map(([n], i) => `<section class="d-sec" style="--i:${i}"><h3>${n}</h3>
+      ${doc[n] || `<p class="d-missing">Not written yet. Add a "## ${n}" section to ${esc(docFile(it))}.</p>`}</section>`).join("")}
+      ${DATA.public ? "" : `<p class="d-foot">Notes live in ${esc(docFile(it))}.</p>`}</div>`;
+  d.querySelector("[data-close]").addEventListener("click", () => closeDialog(d));
+  d.showModal();
+};
+
+const pal = $("palette"), pin = $("pal-in"), plist = $("pal-list");
+const ENTRIES = [
+  ...[["Overview", "#overview"], ["Ongoing projects", "#projects"], ["Recent activity", "#activity"], ["Board", "#board"]]
+    .map(([t, h]) => ({t, sub: "Section", go: () => $(h.slice(1)).scrollIntoView({behavior: reduce ? "auto" : "smooth"})})),
+  ...items.map(it => ({t: `${short(it.repo)}#${it.number} ${it.title}`, sub: it.status, go: () => openDoc(it)})),
+];
+let sel = 0, shown = ENTRIES;
+const match = (q, t) => { q = q.toLowerCase(); t = t.toLowerCase(); let j = 0; for (const ch of t) if (ch === q[j]) j++; return j === q.length; };
+const renderPal = () => {
+  const q = pin.value.trim();
+  shown = q ? ENTRIES.filter(e => match(q, e.t)) : ENTRIES;
+  sel = Math.min(sel, Math.max(0, shown.length - 1));
+  plist.innerHTML = shown.length ? shown.map((e, i) => `<li role="option" id="po-${i}" data-i="${i}" aria-selected="${i === sel}">
+    <span>${esc(e.t)}</span><small>${esc(e.sub)}</small></li>`).join("") : `<li class="pal-empty">No matches</li>`;
+  pin.setAttribute("aria-activedescendant", shown.length ? `po-${sel}` : "");
+  plist.querySelector('[aria-selected="true"]')?.scrollIntoView({block: "nearest"});
+};
+const choose = i => { const e = shown[i]; if (!e) return; pal.close(); e.go(); };
+const openPalette = () => { pin.value = ""; sel = 0; renderPal(); pal.showModal(); pin.focus(); };
+pin.addEventListener("input", () => { sel = 0; renderPal(); });
+pin.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { sel = Math.min(sel + 1, shown.length - 1); renderPal(); e.preventDefault(); }
+  if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); renderPal(); e.preventDefault(); }
+  if (e.key === "Enter") { choose(sel); e.preventDefault(); }
+});
+plist.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) choose(+li.dataset.i); });
+addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.open ? closeDialog(pal) : openPalette(); } });
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-doc]");
+  if (t) openDoc(items[+t.dataset.doc]);
+  if (e.target.closest("[data-palette]")) { e.preventDefault(); openPalette(); }
+});
+
+const root = document.documentElement, sysDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+const paintTheme = () => { const d = isDark(); root.classList.toggle("is-dark", d);
+  $("theme").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
+$("theme").addEventListener("click", () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  try { localStorage.setItem("of-theme", root.dataset.theme); } catch (e) {}
+  paintTheme();
+});
+sysDark.addEventListener("change", paintTheme);
+new MutationObserver(paintTheme).observe(root, {attributes: true, attributeFilter: ["data-theme"]});
+paintTheme();
+
+const links = [...document.querySelectorAll("#nav a")];
+const spy = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+}), {rootMargin: "-40% 0px -55% 0px"});
+["overview", "projects", "activity", "board"].forEach(id => spy.observe($(id)));
+
+if (!reduce) document.querySelectorAll(".kpi b").forEach(el => {
+  if (el.dataset.n === "") return;
+  const n = +el.dataset.n, sfx = el.dataset.sfx, t0 = performance.now() + 150;
+  const step = t => { const p = Math.max(0, Math.min((t - t0) / 700, 1));
+    el.textContent = Math.round(n * (1 - (1 - p) ** 3)) + sfx; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+}
+</script>
+</body>
+</html>

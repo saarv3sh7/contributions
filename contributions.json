@@ -1,0 +1,35 @@
+[
+  {
+    "repo": "zaproxy/zap-extensions",
+    "number": 8026,
+    "kind": "pr",
+    "title": "reports: include actively scanned nodes in JSON Plus report",
+    "issue": "zaproxy/zaproxy#7022",
+    "started": "2026-12-26",
+    "note": "JSON Plus report now shows nodesActivelyScanned. 2 tests added."
+  },
+  {
+    "repo": "zaproxy/zaproxy",
+    "number": 7022,
+    "kind": "issue",
+    "title": "Reports should contain the count of URLs scanned",
+    "started": "2026-12-26",
+    "note": "Claimed the JSON Plus part. Next idea: XML Plus report."
+  },
+  {
+    "repo": "zaproxy/zaproxy",
+    "number": 7116,
+    "kind": "issue",
+    "title": "ComparableResponse candidates (Username Enumeration rule)",
+    "started": "2026-12-26",
+    "note": "Asked maintainers about threshold and diff before coding."
+  },
+  {
+    "repo": "zaproxy/cla",
+    "number": 13,
+    "kind": "pr",
+    "title": "Sign CLA",
+    "started": "2026-12-26",
+    "note": "CLA signed and recorded. Not meant to merge."
+  }
+]
