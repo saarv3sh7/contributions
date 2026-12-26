@@ -252,14 +252,20 @@
   .good, .win { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
   .done { color: var(--slate); background: color-mix(in srgb, var(--slate) 13%, transparent); }
 
-  .feed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .25rem 2rem; }
-  .feed li { display: flex; gap: .75rem; align-items: flex-start; padding: .625rem 0; font-size: 14px; color: var(--ink-2); }
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: .875rem; align-items: start;
+             padding: .5rem 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .feed li > div, .feed time { padding-top: .25rem; }
+  .feed li:not(.day)::before { content: ""; position: absolute; left: calc(.875rem - .5px); top: 2.5rem; bottom: -.5rem; width: 1px; background: var(--line); }
+  .feed li:last-child::before, .feed li:has(+ .day)::before { display: none; }
+  .feed li.day { display: block; padding: 1.25rem 0 .25rem; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+  .feed li.day:first-child { padding-top: 0; }
   .fa { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; flex: none;
         font: 600 11px/1 var(--sans); background: var(--sunk); color: var(--ink-2); text-transform: uppercase; }
   .theirs .fa { background: var(--accent); color: var(--accent-ink); }
   .feed b { color: var(--ink); font-weight: 600; }
   .feed a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-  .feed time { display: block; color: var(--ink-3); font-size: 12px; margin-top: .125rem; }
+  .feed time { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .feed a:hover { text-decoration-color: var(--ink); }
 
   .board { display: grid; grid-template-columns: repeat(5, minmax(13rem, 1fr)); gap: .875rem; overflow-x: auto;
@@ -476,6 +482,23 @@ const COL_VAR = {"To do": "--s-todo", "In progress": "--s-prog", "In review": "-
 const inCol = c => items.filter(i => i.column === c);
 const isOpen = i => !["Done", "Closed"].includes(i.column);
 const byUpdated = list => [...list].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+const dayOf = iso => {
+  const d = new Date(iso), t = new Date(); t.setHours(0, 0, 0, 0);
+  const days = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString(undefined, {day: "numeric", month: "short", ...(d.getFullYear() !== t.getFullYear() && {year: "numeric"})});
+};
+const feedHTML = list => {
+  let last = "";
+  return list.map(e => {
+    const day = dayOf(e.at), head = day !== last ? `<li class="day">${esc(day)}</li>` : "";
+    last = day;
+    return head + `<li class="${e.mine ? "mine" : "theirs"}"><span class="fa" aria-hidden="true">${esc((e.mine ? "You" : e.who).slice(0, 2))}</span>
+      <div><b>${e.mine ? "You" : esc(e.who)}</b> ${esc(e.what)} on <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(short(e.ref))}</a></div>
+      <time datetime="${esc(e.at)}" title="${esc(new Date(e.at).toLocaleString())}">${esc(ago(e.at))}</time></li>`;
+  }).join("") || `<li>No activity yet.</li>`;
+};
 const firstPoint = html => { const d = document.createElement("div"); d.innerHTML = html || ""; return (d.querySelector("li") || d).textContent.trim(); };
 
 const me = DATA.me || events.find(e => e.mine)?.who || "";
@@ -554,10 +577,7 @@ $("projects-body").innerHTML = repos.map((r, i) => {
     <td><span class="pill ${esc(latest.tone)}">${esc(latest.status)}</span></td><td>${esc(ago(latest.updated))}</td></tr>`;
 }).join("");
 
-$("feed").innerHTML = events.slice(0, 12).map((e, i) => `<li class="${e.mine ? "mine" : "theirs"}" style="--i:${i}">
-  <span class="fa" aria-hidden="true">${esc((e.mine ? "You" : e.who).slice(0, 2))}</span>
-  <div><b>${e.mine ? "You" : esc(e.who)}</b> ${esc(e.what)} on <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(short(e.ref))}</a>
-  <time datetime="${esc(e.at)}">${esc(ago(e.at))}</time></div></li>`).join("") || `<li>No activity yet.</li>`;
+$("feed").innerHTML = feedHTML(events.slice(0, 12));
 
 let k = 0;
 $("board-cols").innerHTML = COLS.map((c, ci) => {
@@ -689,9 +709,7 @@ const companyPage = o => {
   $("co-items").innerHTML = byUpdated(l).map(it => `<tr data-doc="${ALL.indexOf(it)}" tabindex="0">
     <td class="name"><b>${esc(it.title)}</b><small>${esc(short(it.repo))}#${it.number}</small></td><td><span class="tag">${it.kind === "pr" ? "PR" : "Issue"}</span></td>
     <td><span class="pill ${esc(it.tone)}">${esc(it.status)}</span></td><td class="num">${esc(it.comments)}</td><td>${esc(it.started || "")}</td><td>${esc(ago(it.updated))}</td></tr>`).join("");
-  $("co-feed").innerHTML = ev.map(e => `<li class="${e.mine ? "mine" : "theirs"}"><span class="fa" aria-hidden="true">${esc((e.mine ? "You" : e.who).slice(0, 2))}</span>
-    <div><b>${e.mine ? "You" : esc(e.who)}</b> ${esc(e.what)} on <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(short(e.ref))}</a>
-    <time datetime="${esc(e.at)}">${esc(ago(e.at))}</time></div></li>`).join("") || `<li>No activity yet.</li>`;
+  $("co-feed").innerHTML = feedHTML(ev);
 };
 const route = () => {
   const o = location.hash.startsWith("#co-") ? location.hash.slice(4) : "";
