@@ -121,7 +121,13 @@
     .top-right { gap: .25rem; }
     .content { padding: 0 1rem 3rem; }
     .mobile-brand, .tabs { display: flex; }
+    html { scroll-padding-top: 7rem; }
+    .top { height: 3.625rem; }
+    .tabs { position: sticky; top: 3.625rem; z-index: 3; background: color-mix(in srgb, var(--bg) 72%, transparent);
+            backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+    .tabs[hidden] { display: none; }
   }
+  @media (max-width: 900px) and (prefers-reduced-transparency: reduce) { .tabs { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
   h1.title { font: 600 clamp(28px, 3vw, 34px)/1.1 var(--display); letter-spacing: -0.03em; margin: .5rem 0 .25rem; }
   .lede { color: var(--ink-2); margin: 0 0 1.5rem; max-width: 62ch; }

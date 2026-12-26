@@ -22,7 +22,8 @@
     "kind": "issue",
     "title": "ComparableResponse candidates (Username Enumeration rule)",
     "started": "2026-12-26",
-    "note": "Asked maintainers about threshold and diff before coding."
+    "note": "Change done locally: ComparableResponse with a relative threshold, 4 tests. Push and PR need approval.",
+    "board": "In progress"
   },
   {
     "repo": "zaproxy/cla",
