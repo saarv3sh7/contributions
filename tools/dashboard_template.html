@@ -592,7 +592,8 @@ const openDoc = it => {
     <h2 id="d-title">${esc(it.title)}</h2>
     <div class="d-meta"><span class="pill ${esc(it.tone)}">${esc(it.status)}</span><span>${esc(it.column)}</span>
       <span>Started ${esc(it.started)}</span><a class="gh" href="${esc(it.url)}" target="_blank" rel="noopener">Open on GitHub ${ARROW}</a></div></div>
-    <div class="d-body">${DATA.public ? "" : SECTIONS.map(([n], i) => `<section class="d-sec" style="--i:${i}"><h3>${n}</h3>
+    <div class="d-body">${DATA.public ? `<section class="d-sec"><h3>Latest</h3><p>${esc(it.note || it.status)}</p></section>
+      <p class="d-foot">${esc(it.comments)} comments, updated ${esc(ago(it.updated))}.</p>` : SECTIONS.map(([n], i) => `<section class="d-sec" style="--i:${i}"><h3>${n}</h3>
       ${doc[n] || `<p class="d-missing">Not written yet. Add a "## ${n}" section to ${esc(docFile(it))}.</p>`}</section>`).join("")}
       ${DATA.public ? "" : `<p class="d-foot">Notes live in ${esc(docFile(it))}.</p>`}</div>`;
   d.querySelector("[data-close]").addEventListener("click", () => closeDialog(d));
