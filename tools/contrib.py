@@ -170,17 +170,15 @@ def write_markdown(rows, stamp):
 
 
 O_F = [" OOO  FFFFF", "O   O F    ", "O   O F    ", "O   O FFFF ", "O   O F    ", "O   O F    ", " OOO  F    "]
-DOTS = "".join(f'<circle cx="{x + .5}" cy="{y + .5}" r=".43"/>' for y, row in enumerate(O_F) for x, c in enumerate(row) if c != " ")
+C_DOT = [" CCC ", "C   C", "C    ", "C    ", "C    ", "C   C", " CCC "]
 
 
-TILE = 16
-PAD_X, PAD_Y = (TILE - len(O_F[0])) / 2, (TILE - len(O_F)) / 2
-
-
-def mark_svg(tile, dots, attrs='aria-hidden="true"'):
-    return (f'<svg {attrs} viewBox="{-PAD_X} {-PAD_Y} {TILE} {TILE}">'
-            f'<rect x="{-PAD_X}" y="{-PAD_Y}" width="{TILE}" height="{TILE}" rx="{TILE * .22:g}" style="fill:{tile}"/>'
-            f'<g style="fill:{dots}">{DOTS}</g></svg>')
+def mark_svg(tile, dots, attrs='aria-hidden="true"', grid=O_F, size=16):
+    px, py = (size - len(grid[0])) / 2, (size - len(grid)) / 2
+    circles = "".join(f'<circle cx="{x + .5}" cy="{y + .5}" r=".43"/>' for y, row in enumerate(grid) for x, c in enumerate(row) if c != " ")
+    return (f'<svg {attrs} viewBox="{-px:g} {-py:g} {size} {size}">'
+            f'<rect x="{-px:g}" y="{-py:g}" width="{size}" height="{size}" rx="{size * .22:g}" style="fill:{tile}"/>'
+            f'<g style="fill:{dots}">{circles}</g></svg>')
 
 
 def write_html(rows, stamp, me):
@@ -190,6 +188,9 @@ def write_html(rows, stamp, me):
     payload = json.dumps({"public": public, "me": me, "orgs": orgs, "stamp": stamp, "generated": datetime.now(timezone.utc).isoformat(),
                           "steps": STEPS, "columns": COLUMNS, "items": data}).replace("</", "<\\/")
     page = (ROOT / "tools" / "dashboard_template.html").read_text().replace("/*DATA*/null", payload)
+    icon = mark_svg("#dcf365", "#2c2c2e", 'xmlns="http://www.w3.org/2000/svg"', *((C_DOT, 11) if public else (O_F, 16)))
+    icon = icon.replace('"', "'").replace("#", "%23")
+    page = page.replace("<title>", f'<link rel="icon" href="data:image/svg+xml,{icon}">\n<title>', 1)
     (ROOT / "dashboard.html").write_text(page)
 
 
