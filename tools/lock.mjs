@@ -78,14 +78,15 @@ writeFileSync(file, `<!DOCTYPE html>
 const S = "${b64(salt)}", I = "${b64(iv)}", D = "${b64(new Uint8Array(data))}", N = ${ITER}, K = "k:" + S;
 const $ = id => document.getElementById(id);
 const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const show = html => { document.open(); document.write(html); document.close(); };
+const loaded = new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }));
+const show = async html => { await loaded; document.open(); document.write(html); document.close(); };
 const open = async raw => {
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bin(I) }, key, bin(D)));
 };
 const get = st => { try { return st.getItem(K); } catch (e) { return null; } };
 const saved = get(sessionStorage) || get(localStorage);
-if (saved) open(bin(saved)).then(show).catch(() => {});
+if (saved) { document.body.style.visibility = "hidden"; open(bin(saved)).then(show).catch(() => { document.body.style.visibility = ""; }); }
 $("r").addEventListener("click", () => {
   const on = $("p").type === "password";
   $("p").type = on ? "text" : "password"; $("r").textContent = on ? "Hide" : "Show"; $("r").setAttribute("aria-pressed", on);
@@ -100,7 +101,7 @@ $("f").addEventListener("submit", async e => {
     const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: bin(S), iterations: N, hash: "SHA-256" }, base, 256));
     const html = await open(raw);
     try { ($("m").checked ? localStorage : sessionStorage).setItem(K, btoa(String.fromCharCode(...raw))); } catch (x) {}
-    show(html);
+    await show(html);
   } catch (x) {
     err.textContent = "That username and password don't match. Try again.";
     b.disabled = false; b.textContent = "Sign in"; $("p").select();
