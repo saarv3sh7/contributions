@@ -154,6 +154,30 @@
     .kpi + .kpi { border-left: 0; } .kpi { border-top: 1px solid var(--line); }
     .kpi:first-child { border-top: 0; grid-column: 1 / -1; } .kpi:nth-child(odd):not(:first-child) { border-left: 1px solid var(--line); } }
 
+  .title-row { display: flex; align-items: center; gap: .875rem; margin: .5rem 0 .25rem; }
+  .title-row h1.title { margin: 0; }
+  [hidden] { display: none !important; }
+  #title-logo:empty { display: none; }
+  .title-row img, .title-row .lph { width: 3rem; height: 3rem; border-radius: .75rem; flex: none; }
+  .back { display: inline-flex; align-items: center; gap: .375rem; font-size: 14px; color: var(--ink-3); margin-bottom: .25rem; min-height: 2.25rem; }
+  .back:hover { color: var(--ink); }
+  .cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+  .co { display: flex; align-items: center; gap: .875rem; padding: .875rem 1rem .875rem .875rem; background: var(--panel);
+        border-radius: 1rem; box-shadow: var(--shadow); min-height: 4.25rem; transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
+  .co:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); }
+  .co:active { transform: scale(.985); }
+  .co b { display: block; font-weight: 600; }
+  .co small { display: block; color: var(--ink-3); font-size: 13px; }
+  .co .go { margin-left: auto; color: var(--ink-3); }
+  .logo-img, .lph { width: 2.75rem; height: 2.75rem; border-radius: .625rem; object-fit: cover; flex: none; background: var(--sunk); }
+  .lph { display: grid; place-items: center; font-weight: 600; color: var(--ink-2); }
+  .co-nav { list-style: none; margin: .75rem 0 0; padding: .75rem 0 0; border-top: 1px solid var(--rail-line); display: flex; flex-direction: column; gap: 2px; }
+  .co-nav a { display: flex; align-items: center; gap: .625rem; padding: .375rem .625rem; border-radius: .5rem; color: var(--rail-ink-2);
+              font-size: 14px; font-weight: 500; min-height: 2.25rem; }
+  .co-nav a:hover { background: var(--rail-hover); color: var(--rail-ink); }
+  .co-nav a.on { background: var(--rail-hover); color: var(--rail-ink); }
+  .co-nav img, .co-nav .lph { width: 1.375rem; height: 1.375rem; border-radius: .375rem; font-size: 11px; }
+  .co-nav small { margin-left: auto; font-size: 12px; color: var(--rail-ink-2); }
   .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
   @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   .ptop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
@@ -295,6 +319,7 @@
         <li><a href="#activity">Activity</a></li>
         <li><a href="#board">Board <small id="n-board"></small></a></li>
       </ul>
+      <ul class="co-nav" id="co-nav" aria-label="Companies"></ul>
     </nav>
     <div class="side-foot">
       <button class="k-btn" type="button" data-palette>Search <kbd>⌘K</kbd></button>
@@ -305,7 +330,7 @@
   <main class="content">
     <header class="top">
       <div class="mobile-brand logo"><span class="mark" aria-hidden="true">C</span><b>Contributions</b></div>
-      <div class="crumb">Contributions / <b>Overview</b></div>
+      <div class="crumb">Contributions / <b id="crumb">Overview</b></div>
       <div class="top-right">
         <span class="live" id="updated" aria-live="polite"></span>
         <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
@@ -318,8 +343,10 @@
     </nav>
 
     <section id="overview">
-      <h1 class="title">Overview</h1>
+      <a class="back" id="back" href="#" hidden><svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>All companies</a>
+      <div class="title-row"><span id="title-logo"></span><h1 class="title" id="title">Overview</h1></div>
       <p class="lede" id="lede"></p>
+      <div class="cos" id="cos" aria-label="Companies"></div>
       <div class="panel pad next" id="next"></div>
       <div class="panel kpis" id="kpis" aria-label="Key figures"></div>
       <div class="grid">
@@ -374,7 +401,11 @@ const DATA = /*DATA*/null;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
 const ARROW = `<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>`;
-const items = DATA.items;
+const ALL = DATA.items, ORGS = DATA.orgs || {};
+let items = ALL, scope = "";
+const orgOf = it => it.repo.split("/")[0];
+const coName = o => ORGS[o]?.name || o;
+const logo = (o, cls = "logo-img") => ORGS[o]?.logo ? `<img class="${cls}" src="${ORGS[o].logo}" alt="">` : `<span class="lph" aria-hidden="true">${esc(coName(o).slice(0, 1).toUpperCase())}</span>`;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const short = r => r.replace(/^zaproxy\//, "");
 const ago = iso => {
@@ -384,7 +415,8 @@ const ago = iso => {
   for (const [n, u] of [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]])
     if (s >= n) return `${Math.floor(s / n)}${u} ago`;
 };
-const events = items.flatMap(i => (i.events || []).map(e => ({...e, url: i.url}))).sort((a, b) => b.at.localeCompare(a.at));
+const evs = list => list.flatMap(i => (i.events || []).map(e => ({...e, url: i.url}))).sort((a, b) => b.at.localeCompare(a.at));
+let events = evs(ALL);
 const COLS = DATA.columns;
 const COL_VAR = {"To do": "--s-todo", "In progress": "--s-prog", "In review": "--s-review", "Done": "--s-done", "Closed": "--s-closed"};
 const inCol = c => items.filter(i => i.column === c);
@@ -393,16 +425,23 @@ const byUpdated = list => [...list].sort((a, b) => (b.updated || "").localeCompa
 const firstPoint = html => { const d = document.createElement("div"); d.innerHTML = html || ""; return (d.querySelector("li") || d).textContent.trim(); };
 
 const me = events.find(e => e.mine)?.who || "";
+$("n-proj").textContent = new Set(ALL.map(i => i.repo)).size;
+$("n-board").textContent = ALL.length;
+if (DATA.public) $("board-hint").textContent = "Select a card for its details";
+const orgs = Object.keys(ORGS).length ? Object.keys(ORGS) : [...new Set(ALL.map(orgOf))];
+const counts = o => { const l = ALL.filter(i => orgOf(i) === o); return {n: l.length, open: l.filter(i => !["Done", "Closed"].includes(i.column)).length}; };
+$("cos").innerHTML = orgs.map(o => { const c = counts(o);
+  return `<a class="co" href="#co-${esc(o)}">${logo(o)}<span><b>${esc(coName(o))}</b><small>${c.n} ${c.n === 1 ? "item" : "items"}, ${c.open} open</small></span><svg class="ext go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>`; }).join("");
+$("co-nav").innerHTML = orgs.map(o => `<li><a href="#co-${esc(o)}" data-co="${esc(o)}">${logo(o)}<span>${esc(coName(o))}</span><small>${counts(o).n}</small></a></li>`).join("");
 $("handle").textContent = me ? "@" + me : "";
 const tick = () => $("updated").textContent = `Updated ${ago(DATA.generated)}`;
 tick(); setInterval(tick, 30000);
+function render() {
+events = evs(items);
 const open = items.filter(isOpen), attention = items.filter(i => i.tone === "you");
 const lastTheirs = events.find(e => !e.mine);
 $("lede").textContent = `${open.length} open contributions across ${new Set(open.map(i => i.repo)).size} repositories.`
   + (lastTheirs ? ` Maintainers last responded ${ago(lastTheirs.at)}.` : "");
-$("n-proj").textContent = new Set(items.map(i => i.repo)).size;
-$("n-board").textContent = items.length;
-if (DATA.public) $("board-hint").textContent = "Select a card for its details";
 
 let nx;
 if (attention.length) {
@@ -480,6 +519,8 @@ $("board-cols").innerHTML = COLS.map((c, ci) => {
     <div class="col-head"><h3 id="col-${ci}"><i class="sw" style="background:var(${COL_VAR[c]})"></i>${c}</h3><span class="count">${l.length}</span></div>
     ${cards}</div>`;
 }).join("");
+countUp();
+}
 
 const closeDialog = d => {
   if (reduce || !d.open) return d.close();
@@ -514,7 +555,8 @@ const pal = $("palette"), pin = $("pal-in"), plist = $("pal-list");
 const ENTRIES = [
   ...[["Overview", "#overview"], ["Ongoing projects", "#projects"], ["Recent activity", "#activity"], ["Board", "#board"]]
     .map(([t, h]) => ({t, sub: "Section", go: () => $(h.slice(1)).scrollIntoView({behavior: reduce ? "auto" : "smooth"})})),
-  ...items.map(it => ({t: `${short(it.repo)}#${it.number} ${it.title}`, sub: it.status, go: () => openDoc(it)})),
+  ...orgs.map(o => ({t: coName(o), sub: "Company", go: () => { location.hash = "co-" + o; }})),
+  ...ALL.map(it => ({t: `${short(it.repo)}#${it.number} ${it.title}`, sub: it.status, go: () => openDoc(it)})),
 ];
 let sel = 0, shown = ENTRIES;
 const match = (q, t) => { q = q.toLowerCase(); t = t.toLowerCase(); let j = 0; for (const ch of t) if (ch === q[j]) j++; return j === q.length; };
@@ -557,12 +599,32 @@ sysDark.addEventListener("change", paintTheme);
 new MutationObserver(paintTheme).observe(root, {attributes: true, attributeFilter: ["data-theme"]});
 paintTheme();
 
+const route = () => {
+  const o = location.hash.startsWith("#co-") ? location.hash.slice(4) : "";
+  scope = orgs.includes(o) ? o : "";
+  items = scope ? ALL.filter(i => orgOf(i) === scope) : ALL;
+  $("title").textContent = scope ? coName(scope) : "Overview";
+  $("crumb").textContent = scope ? coName(scope) : "Overview";
+  $("title-logo").innerHTML = scope ? logo(scope) : "";
+  $("back").hidden = !scope; $("cos").hidden = !!scope;
+  document.title = scope ? `${coName(scope)} | ${DATA.public ? "Contributions" : "Contributions"}` : (DATA.public ? "Contributions" : "Contributions");
+  document.querySelectorAll("#co-nav a").forEach(a => a.classList.toggle("on", a.dataset.co === scope));
+  render();
+};
+addEventListener("hashchange", () => { route(); scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"}); });
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]:not([href^="#co-"]):not([href="#"]):not([data-palette])');
+  const t = a && document.getElementById(a.getAttribute("href").slice(1));
+  if (t) { e.preventDefault(); t.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); }
+});
+
 const links = [...document.querySelectorAll("#nav a")];
 const spy = new IntersectionObserver(es => es.forEach(en => {
   if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
 }), {rootMargin: "-40% 0px -55% 0px"});
 ["overview", "projects", "activity", "board"].forEach(id => spy.observe($(id)));
 
+function countUp() {
 if (!reduce) document.querySelectorAll(".kpi b").forEach(el => {
   if (el.dataset.n === "") return;
   const n = +el.dataset.n, sfx = el.dataset.sfx, t0 = performance.now() + 150;
@@ -570,6 +632,8 @@ if (!reduce) document.querySelectorAll(".kpi b").forEach(el => {
     el.textContent = Math.round(n * (1 - (1 - p) ** 3)) + sfx; if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 });
+}
+route();
 }
 </script>
 </body>

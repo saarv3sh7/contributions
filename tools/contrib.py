@@ -6,9 +6,11 @@ PUBLIC=1 leaves out docs notes; GH_LOGIN sets the login when `gh api user` is un
 Edit contributions.json to add or remove tracked items.
 """
 
+import base64
 import html
 import json
 import os
+import urllib.request
 import re
 import subprocess
 import sys
@@ -138,6 +140,23 @@ def load_doc(item):
     return sections
 
 
+def company(org):
+    """Name and logo (as a data URI, so it shows where remote images are blocked) for a repo owner."""
+    try:
+        info = gh(f"users/{org}")
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        return {"name": org, "logo": ""}
+    logo = ""
+    try:
+        url = info["avatar_url"] + ("&" if "?" in info["avatar_url"] else "?") + "s=128"
+        with urllib.request.urlopen(url, timeout=15) as r:
+            logo = f"data:{r.headers.get_content_type()};base64,{base64.b64encode(r.read()).decode()}"
+    except OSError as e:
+        print(f"logo for {org}: {e}", file=sys.stderr)
+    return {"name": info.get("name") or org, "logo": logo}
+
+
 def write_markdown(rows, stamp):
     lines = ["# Contributions", "", f"Last refreshed: {stamp} (run `python3 tools/contrib.py`)", "",
              "| Item | Title | Column | Status | Started | Notes |", "|---|---|---|---|---|---|"]
@@ -151,7 +170,8 @@ def write_markdown(rows, stamp):
 def write_html(rows, stamp):
     public = bool(os.environ.get("PUBLIC"))
     data = [{**it, **st, "doc": {} if public else load_doc(it)} for it, st in rows]
-    payload = json.dumps({"public": public, "stamp": stamp, "generated": datetime.now(timezone.utc).isoformat(),
+    orgs = {o: company(o) for o in sorted({it["repo"].split("/")[0] for it, _ in rows})}
+    payload = json.dumps({"public": public, "orgs": orgs, "stamp": stamp, "generated": datetime.now(timezone.utc).isoformat(),
                           "steps": STEPS, "columns": COLUMNS, "items": data}).replace("</", "<\\/")
     page = (ROOT / "tools" / "dashboard_template.html").read_text().replace("/*DATA*/null", payload)
     (ROOT / "dashboard.html").write_text(page)
