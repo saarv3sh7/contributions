@@ -41,5 +41,41 @@
     "title": "Sign CLA",
     "started": "2026-12-26",
     "note": "CLA signed and recorded. Not meant to merge."
+  },
+  {
+    "repo": "zaproxy/zaproxy",
+    "number": 2000,
+    "kind": "issue",
+    "title": "General - Fix Title Caps",
+    "started": "2026-12-26",
+    "note": "Zest titles in PR zaproxy/zap-extensions#8029."
+  },
+  {
+    "repo": "zaproxy/zap-extensions",
+    "number": 8029,
+    "kind": "pr",
+    "title": "zest: use title caps in menu and dialog titles",
+    "issue": "zaproxy/zaproxy#2000",
+    "started": "2026-12-26",
+    "opened": "2026-12-26T17:50:00Z",
+    "note": "12 Zest menu and dialog titles in title caps."
+  },
+  {
+    "repo": "home-assistant/frontend",
+    "number": 57270,
+    "kind": "issue",
+    "title": "An action's confirmation dialog can be confirmed without being read",
+    "started": "2026-12-27",
+    "note": "Held-key part in PR home-assistant/frontend#57275."
+  },
+  {
+    "repo": "home-assistant/frontend",
+    "number": 57275,
+    "kind": "pr",
+    "title": "Ignore key repeats in the action handler",
+    "issue": "home-assistant/frontend#57270",
+    "started": "2026-12-27",
+    "opened": "2026-12-27T01:10:00Z",
+    "note": "A held Enter or Space triggers a card action once."
   }
 ]

@@ -356,10 +356,11 @@
     <div class="logo"><span class="mark" aria-hidden="true">C</span><b>Contributions</b></div>
     <nav aria-label="Sections">
       <ul class="navlist" id="nav">
-        <li><a href="#overview" class="on">Overview</a></li>
-        <li><a href="#projects">Projects <small id="n-proj"></small></a></li>
-        <li><a href="#activity">Activity</a></li>
-        <li><a href="#board">Board <small id="n-board"></small></a></li>
+        <li data-home hidden><a href="#">Home</a></li>
+        <li data-sec><a href="#overview" class="on">Overview</a></li>
+        <li data-sec><a href="#projects">Projects <small id="n-proj"></small></a></li>
+        <li data-sec><a href="#activity">Activity</a></li>
+        <li data-sec><a href="#board">Board <small id="n-board"></small></a></li>
       </ul>
       <ul class="co-nav" id="co-nav" aria-label="Companies"></ul>
     </nav>
@@ -380,7 +381,7 @@
       </div>
     </header>
     <nav class="tabs" aria-label="Sections">
-      <a href="#overview">Overview</a><a href="#projects">Projects</a><a href="#activity">Activity</a><a href="#board">Board</a>
+      <a href="#" data-home hidden>Home</a><a href="#overview" data-sec>Overview</a><a href="#projects" data-sec>Projects</a><a href="#activity" data-sec>Activity</a><a href="#board" data-sec>Board</a>
       <a href="#search" data-palette>Search</a>
     </nav>
 
@@ -426,7 +427,7 @@
     </section>
 
     <section id="company" hidden>
-      <a class="back" href="#"><svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Dashboard</a>
+      <a class="back" href="#"><svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Home</a>
       <div class="panel pad co-hero" id="co-hero"></div>
       <div class="panel kpis" id="co-kpis" aria-label="Company figures"></div>
       <div class="grid">
@@ -715,7 +716,8 @@ const route = () => {
   const o = location.hash.startsWith("#co-") ? location.hash.slice(4) : "";
   const co = orgs.includes(o) ? o : "";
   VIEWS.forEach(id => $(id).hidden = !!co);
-  document.querySelector(".tabs").hidden = !!co;
+  document.querySelectorAll("[data-sec]").forEach(el => el.hidden = !!co);
+  document.querySelectorAll("[data-home]").forEach(el => el.hidden = !co);
   $("company").hidden = !co;
   $("crumb").textContent = co ? coName(co) : "Overview";
   const brand = DATA.public ? "Contributions" : "Contributions";
