@@ -3,7 +3,7 @@
     "repo": "zaproxy/zap-extensions",
     "number": 8026,
     "kind": "pr",
-    "title": "reports: include actively scanned nodes in JSON Plus report",
+    "title": "reports: include actively scanned nodes in JSON and XML Plus reports",
     "issue": "zaproxy/zaproxy#7022",
     "started": "2026-12-26",
     "note": "JSON Plus report now shows nodesActivelyScanned. 2 tests added."
@@ -23,7 +23,7 @@
     "kind": "issue",
     "title": "Reports should contain the count of URLs scanned",
     "started": "2026-12-26",
-    "note": "XML Plus done locally (nodesActivelyScanned attribute, 2 tests). Claim and push need approval.",
+    "note": "JSON and XML Plus both in PR #8026 (maintainer asked for one PR).",
     "board": "In progress"
   },
   {
