@@ -6,7 +6,7 @@
     "title": "reports: include actively scanned nodes in JSON and XML Plus reports",
     "issue": "zaproxy/zaproxy#7022",
     "started": "2026-12-26",
-    "note": "JSON Plus report now shows nodesActivelyScanned. 2 tests added."
+    "note": "JSON and XML Plus; Checkmarx XXE flag in the test helper fixed (3d37e6a733)."
   },
   {
     "repo": "zaproxy/zap-extensions",
@@ -117,7 +117,7 @@
     "title": "Fix editing a media post without text keeping its old content warning",
     "issue": "mastodon/mastodon#42406",
     "started": "2026-12-27",
-    "note": "Opened by the user."
+    "note": "Opened by the user; AI disclosure added; CI awaits maintainer approval."
   },
   {
     "repo": "mastodon/mastodon",
@@ -126,6 +126,6 @@
     "title": "Fix account deletion leaving notification requests the account received",
     "issue": "mastodon/mastodon#42408",
     "started": "2026-12-27",
-    "note": "Opened by the user."
+    "note": "Opened by the user; AI disclosure added; CI awaits maintainer approval."
   }
 ]
