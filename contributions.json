@@ -85,5 +85,31 @@
     "title": "Use virtual time in TaskQueue unit tests",
     "started": "2026-12-27",
     "note": "Claimed and asked: constructor-injected timer vs virtual methods."
+  },
+  {
+    "repo": "mastodon/mastodon",
+    "number": 42406,
+    "kind": "issue",
+    "title": "Editing a media post to remove its content warning leaves the old warning published",
+    "started": "2026-12-27",
+    "board": "In progress",
+    "note": "Fix on branch fix-edit-media-post-clears-content-warning (local)."
+  },
+  {
+    "repo": "mastodon/mastodon",
+    "number": 42408,
+    "kind": "issue",
+    "title": "Account self-deletion leaves recipient-side filtered notification requests in the database",
+    "started": "2026-12-27",
+    "board": "In progress",
+    "note": "Fix on branch fix-delete-account-notification-requests (local)."
+  },
+  {
+    "repo": "bitwarden/clients",
+    "number": 25106,
+    "kind": "issue",
+    "title": "[Accessibility] Active item in the bottom navigation is indicated by color only",
+    "started": "2026-12-27",
+    "note": "Design decision; ask before coding."
   }
 ]
