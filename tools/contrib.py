@@ -29,10 +29,10 @@ def gh(path):
     return json.loads(out.stdout)
 
 
-def last_comment(repo, number, me):
+def last_comment(repo, number, me, seen=""):
     comments = gh(f"repos/{repo}/issues/{number}/comments?per_page=100")
     mine = [c for c in comments if c["user"]["login"] == me]
-    since = mine[-1]["created_at"] if mine else ""
+    since = max(mine[-1]["created_at"] if mine else "", seen)  # seen: replies already handled
     others = [c for c in comments if c["user"]["login"] != me and not c["user"]["login"].endswith("[bot]")
               and c["user"]["type"] != "Bot" and c["created_at"] > since]
     return comments, others
@@ -40,7 +40,7 @@ def last_comment(repo, number, me):
 
 def status_of(item, me):
     repo, n = item["repo"], item["number"]
-    comments, replies = last_comment(repo, n, me)
+    comments, replies = last_comment(repo, n, me, item.get("seen", ""))
     info = {"url": f"https://github.com/{repo}/{'pull' if item['kind'] == 'pr' else 'issues'}/{n}",
             "comments": len(comments), "replies": [r["user"]["login"] for r in replies]}
     events = [{"at": c["created_at"], "who": c["user"]["login"], "mine": c["user"]["login"] == me,

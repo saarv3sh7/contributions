@@ -755,7 +755,8 @@ const human = u => !u.login.endsWith("[bot]") && u.type !== "Bot";
 const statusOf = async it => {
   const {repo, number: n} = it, ref = `${repo}#${n}`;
   const comments = await api(`repos/${repo}/issues/${n}/comments?per_page=100`);
-  const since = comments.filter(c => c.user.login === me).at(-1)?.created_at || "";
+  const mine = comments.filter(c => c.user.login === me).at(-1)?.created_at || "";
+  const since = [mine, it.seen || ""].sort().at(-1);  // seen: replies already handled
   const replies = comments.filter(c => c.user.login !== me && human(c.user) && c.created_at > since);
   const st = {comments: comments.length, replies: replies.map(r => r.user.login),
     events: comments.filter(c => human(c.user)).map(c => ({at: c.created_at, who: c.user.login, mine: c.user.login === me, what: "commented", ref}))};
