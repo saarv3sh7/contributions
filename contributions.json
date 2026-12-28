@@ -58,7 +58,7 @@
     "issue": "zaproxy/zaproxy#2000",
     "started": "2026-12-26",
     "opened": "2026-12-26T17:50:00Z",
-    "note": "12 Zest menu and dialog titles in title caps."
+    "note": "kingthorin asked whether the strings were checked in the GUI; not yet."
   },
   {
     "repo": "home-assistant/frontend",
