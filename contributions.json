@@ -58,7 +58,7 @@
     "issue": "zaproxy/zaproxy#2000",
     "started": "2026-12-26",
     "opened": "2026-12-26T17:50:00Z",
-    "note": "kingthorin asked whether the strings were checked in the GUI; not yet."
+    "note": "Checked in the GUI, fixed one missed title, replied to kingthorin (2026-12-29)."
   },
   {
     "repo": "home-assistant/frontend",
