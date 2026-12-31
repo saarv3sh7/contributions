@@ -7,7 +7,7 @@
     "issue": "zaproxy/zaproxy#7022",
     "started": "2026-12-26",
     "note": "JSON and XML Plus; Checkmarx XXE flag in the test helper fixed (3d37e6a733).",
-    "seen": "2026-12-29T00:00:00Z"
+    "seen": "2026-12-31T00:00:00Z"
   },
   {
     "repo": "zaproxy/zap-extensions",
@@ -16,7 +16,8 @@
     "title": "ascanrulesBeta: use ComparableResponse for username enumeration",
     "issue": "zaproxy/zaproxy#7116",
     "started": "2026-12-26",
-    "note": "Relative similarity threshold, exact redirect compare, Other Info explains the alert. 4 tests added."
+    "note": "Relative similarity threshold, exact redirect compare, Other Info explains the alert. 4 tests added.",
+    "seen": "2026-12-31T00:00:00Z"
   },
   {
     "repo": "zaproxy/zaproxy",
@@ -59,7 +60,8 @@
     "issue": "zaproxy/zaproxy#2000",
     "started": "2026-12-26",
     "opened": "2026-12-26T17:50:00Z",
-    "note": "Checked in the GUI, fixed one missed title, replied to kingthorin (2026-12-29)."
+    "note": "Checked in the GUI, fixed one missed title, replied to kingthorin (2026-12-29).",
+    "seen": "2026-12-31T00:00:00Z"
   },
   {
     "repo": "home-assistant/frontend",
@@ -67,7 +69,7 @@
     "kind": "issue",
     "title": "An action's confirmation dialog can be confirmed without being read",
     "started": "2026-12-27",
-    "note": "Held-key part in PR home-assistant/frontend#57275."
+    "note": "Held-key part merged in PR #57275 (2026-12-30). Double Enter / double click left to maintainers; issue stays open."
   },
   {
     "repo": "home-assistant/frontend",
@@ -77,7 +79,7 @@
     "issue": "home-assistant/frontend#57270",
     "started": "2026-12-27",
     "opened": "2026-12-27T01:10:00Z",
-    "note": "A held Enter or Space triggers a card action once."
+    "note": "A held Enter or Space triggers a card action once. Merged 2026-12-30 by bramkragten."
   },
   {
     "repo": "roc-streaming/roc-toolkit",
